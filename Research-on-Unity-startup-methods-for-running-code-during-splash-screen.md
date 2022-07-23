@@ -202,7 +202,7 @@ These are the results from running it in the Editor:
 * <TEST_WARN>: EngineManager Constructor just ran: 5ms
 * <TEST_WARN>: EngineManager Static Constructor just started running in a separate thread: 4ms , Thread info: ID: 205
 * <TEST_WARN>: EngineManager Constructor just started running in a separate thread: 5ms , Thread info: ID: 206
-* <TEST_WARN>: EngineManager Constructor just ran in main thread: 1948ms
+* <TEST_WARN>: EngineManager Constructor just ran: 1948ms
 * <TEST_WARN>: EngineManager Constructor just started running in a separate thread: 1948ms , Thread info: ID: 212
 * <TEST_WARN>: SubsystemRegistration just ran: 1957ms
 * <TEST_WARN>: SubsystemRegistration just started running in a separate thread: 1957ms , Thread info: ID: 213
