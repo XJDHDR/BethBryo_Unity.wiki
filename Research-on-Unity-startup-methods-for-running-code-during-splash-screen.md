@@ -1,0 +1,800 @@
+## The problem
+The usual way of running code in a Unity project is to attach your scripts to a GameObject, then place your code inside either a Start() or Update() method, depending on if you want the code to run once for the lifetime of the GameObject, or once every frame.
+
+The main problem I've observed is that when you start your game, free versions of Unity show a splash screen before showing the game's content. This splash screen also blocks all MonoBehaviour methods from running until the splash screen has finished. Using just those methods means that your game can't do anything in the background while the splash screen is running. 
+
+The problem is that it would help a great deal if code could be executed in the background while the splash screen is running. This could be used to, for example, load resources in the background and shorten the time the game takes to start up. Is there a way to run code while the splash screen is running?
+
+
+## The solution
+The answer is yes. However, this requires using methods that aren't associated with MonoBehaviour. I'm currently aware of two:
+
+### Constructors
+A feature built into C# is a class Constructor. This is a method that runs when an instance of that class is created, and is generally used to populate fields in the class with any data required before any of the class' methods or properties are accessed. However, any code can technically be executed inside a constructor, including invocations of other methods outside the class. Unity runs the Constructor for any script attached to a GameObject in the scene at startup.
+
+### RuntimeInitializeOnLoadMethod Attribute
+Another way of executing methods in Unity is through the [RuntimeInitializeOnLoadMethod Attribute](https://docs.unity3d.com/ScriptReference/RuntimeInitializeOnLoadMethodAttribute.html). This is an Attribute you can add to any static method that takes no arguments and which returns nothing. The engine will then execute these methods. This Attribute has an argument that can optionally be used to define the [RuntimeInitializeLoadType](https://docs.unity3d.com/ScriptReference/RuntimeInitializeLoadType.html), which is used to determine when during the engine's startup the method executes. 
+
+If the RuntimeInitializeLoadType is left at it's default value, the documentation indicates that the method will be executed after the Awake method. However, if the argument is changed to something else, the method will run at different times.
+
+You may find more info about this Attribute [here](https://uninomicon.com/runtimeinitializeonload).
+
+
+## Tests
+I ran four tests. All of them involved a test script attached to a GameObject in a test scene at startup. This setup was required to get some of the methods to run at startup. Otherwise, the Constructors and MonoBehaviour methods don't run.
+
+The script was tasked with measuring the amount of time taken to run each method. This was accomplished using the StopWatch class assigned to a static field in the test script that started it's timer as soon as the field was populated. Each test also had the script filled with a number of methods. These were: A static Constructor, a public Constructor, a number of static methods that had the RuntimeInitializeOnLoadMethod Attribute attached with their RuntimeInitializeLoadType arguments set to all of its' possible values, and the normal MonoBehaviour methods.
+
+* The first test measured how long after the StopWatch was created the above methods executed.
+* The second test also measured the impact of adding a 3 second Sleep call to each method to measure the impacts of some simulated long running pieces of code on the engine, and if they had an effect on when the other methods executed.
+* The third test involved placing a 3 second Sleep call on only the public Constructor, since this method was observed as the only one that runs in a separate thread (though it is one managed by Unity).
+* The final test involved each of the above methods creating a separate thread that runs a 3 second Sleep call, to test the impact on startup performance that this had versus Test 2.
+
+All of these tests were done using Unity 2021.3.5
+
+
+## Results
+### Test 1
+These are the results of running the first script noted in the "**Testing code**" section.
+
+These are the results from running it in the Editor:
+* <TEST_WARN>: EngineManager Static Constructor just ran: 0ms
+* <TEST_WARN>: EngineManager Constructor just started running: 4ms
+* <TEST_WARN>: EngineManager Constructor just started running: 1921ms
+* <TEST_WARN>: SubsystemRegistration just ran: 1928ms
+* <TEST_WARN>: AfterAssembliesLoaded just ran: 1930ms
+* <TEST_WARN>: BeforeSplashScreen just ran: 1930ms
+* <TEST_WARN>: BeforeSceneLoad just ran: 1946ms
+* <TEST_WARN>: Awake just ran: 1946ms
+* <TEST_WARN>: OnEnable just ran: 1946ms
+* <TEST_WARN>: AfterSceneLoad just ran: 2015ms
+* <TEST_WARN>: RuntimeInitializeOnLoadMethodDefault just ran: 2015ms
+* <TEST_WARN>: Start just ran: 2026ms
+* <TEST_WARN>: FixedUpdate just ran for the first time: 2027ms
+* <TEST_WARN>: Update just ran for the first time: 2031ms
+* <TEST_WARN>: LateUpdate just ran for the first time: 2032ms
+
+
+These are the results of the built Windows 64-bit run:
+* <TEST_WARN>: EngineManager Static Constructor just ran: 0ms
+* <TEST_WARN>: SubsystemRegistration just ran: 2ms
+* <TEST_WARN>: AfterAssembliesLoaded just ran: 6ms
+* <TEST_WARN>: BeforeSplashScreen just ran: 109ms
+* <TEST_WARN>: EngineManager Constructor just started running: 115ms
+* <TEST_WARN>: BeforeSceneLoad just ran: 2161ms
+* <TEST_WARN>: Awake just ran: 2161ms
+* <TEST_WARN>: OnEnable just ran: 2161ms
+* <TEST_WARN>: AfterSceneLoad just ran: 2166ms
+* <TEST_WARN>: RuntimeInitializeOnLoadMethodDefault just ran: 2166ms
+* <TEST_WARN>: Start just ran: 2684ms
+* <TEST_WARN>: FixedUpdate just ran for the first time: 2686ms
+* <TEST_WARN>: Update just ran for the first time: 2694ms
+* <TEST_WARN>: LateUpdate just ran for the first time: 2695ms
+
+
+One oddity is that the Editor runs the non-static Constructor two times when you enter Play Mode. This Constructor also runs twice any time the Editor recompiles your script. This behaviour does not happen for the built version of the game.
+
+Another observed oddity is that the Editor also runs the non-static Constructor while building the Windows version of the game.
+
+
+### Test 2
+These are the results of running the second script noted in the "**Testing code**" section.
+
+These are the results from running it in the Editor:
+* <TEST_WARN>: EngineManager Static Constructor just started running: 0ms , Thread info: Name: , ID: 1, Priority: Normal, IsBackground: False
+* <TEST_WARN>: EngineManager Static Constructor just finished running: 3005ms
+* <TEST_WARN>: EngineManager Constructor just started running: 3006ms , Thread info: Name: , ID: 1, Priority: Normal, IsBackground: False
+* <TEST_WARN>: EngineManager Constructor just finished running: 6007ms
+* <TEST_WARN>: EngineManager Constructor just started running: 7908ms , Thread info: Name: , ID: 55, Priority: Normal, IsBackground: False
+* <TEST_WARN>: EngineManager Constructor just finished running: 10911ms
+* <TEST_WARN>: SubsystemRegistration just started running: 10918ms , Thread info: Name: , ID: 1, Priority: Normal, IsBackground: False
+* <TEST_WARN>: SubsystemRegistration just finished running: 13918ms
+* <TEST_WARN>: AfterAssembliesLoaded just started running: 13921ms , Thread info: Name: , ID: 1, Priority: Normal, IsBackground: False
+* <TEST_WARN>: AfterAssembliesLoaded just finished running: 16922ms
+* <TEST_WARN>: BeforeSplashScreen just started running: 16923ms , Thread info: Name: , ID: 1, Priority: Normal, IsBackground: False
+* <TEST_WARN>: BeforeSplashScreen just finished running: 19925ms
+* <TEST_WARN>: BeforeSceneLoad just started running: 19943ms , Thread info: Name: , ID: 1, Priority: Normal, IsBackground: False
+* <TEST_WARN>: BeforeSceneLoad just finished running: 22943ms
+* <TEST_WARN>: Awake just started running: 22945ms , Thread info: Name: , ID: 1, Priority: Normal, IsBackground: False
+* <TEST_WARN>: Awake just finished running: 25945ms
+* <TEST_WARN>: OnEnable just started running: 25946ms , Thread info: Name: , ID: 1, Priority: Normal, IsBackground: False
+* <TEST_WARN>: OnEnable just finished running: 28947ms
+* <TEST_WARN>: AfterSceneLoad just started running: 29013ms , Thread info: Name: , ID: 1, Priority: Normal, IsBackground: False
+* <TEST_WARN>: AfterSceneLoad just finished running: 32013ms
+* <TEST_WARN>: RuntimeInitializeOnLoadMethod just started running: 32014ms , Thread info: Name: , ID: 1, Priority: Normal, IsBackground: False
+* <TEST_WARN>: RuntimeInitializeOnLoadMethod just finished running: 35015ms
+* <TEST_WARN>: Start just started running: 35027ms , Thread info: Name: , ID: 1, Priority: Normal, IsBackground: False
+* <TEST_WARN>: Start just finished running: 38027ms
+* <TEST_WARN>: FixedUpdate just started running: 38029ms , Thread info: Name: , ID: 1, Priority: Normal, IsBackground: False
+* <TEST_WARN>: FixedUpdate just finished running: 41029ms
+* <TEST_WARN>: Update just started running: 41036ms , Thread info: Name: , ID: 1, Priority: Normal, IsBackground: False
+* <TEST_WARN>: Update just finished running: 44037ms
+* <TEST_WARN>: LateUpdate just started running: 44039ms , Thread info: Name: , ID: 1, Priority: Normal, IsBackground: False
+* <TEST_WARN>: LateUpdate just finished running: 47040ms
+
+
+These are the results of the built Windows 64-bit run:
+* <TEST_WARN>: EngineManager Static Constructor just started running: 0ms , Thread info: Name: , ID: 1, Priority: Normal, IsBackground: False
+* <TEST_WARN>: EngineManager Static Constructor just finished running: 3021ms
+* <TEST_WARN>: SubsystemRegistration just started running: 3021ms , Thread info: Name: , ID: 1, Priority: Normal, IsBackground: False
+* <TEST_WARN>: SubsystemRegistration just finished running: 6021ms
+* <TEST_WARN>: AfterAssembliesLoaded just started running: 6024ms , Thread info: Name: , ID: 1, Priority: Normal, IsBackground: False
+* <TEST_WARN>: AfterAssembliesLoaded just finished running: 9027ms
+* <TEST_WARN>: BeforeSplashScreen just started running: 9132ms , Thread info: Name: , ID: 1, Priority: Normal, IsBackground: False
+* <TEST_WARN>: BeforeSplashScreen just finished running: 12137ms
+* <TEST_WARN>: EngineManager Constructor just started running: 12143ms , Thread info: Name: , ID: 3, Priority: Normal, IsBackground: False
+* <TEST_WARN>: EngineManager Constructor just finished running: 15143ms
+* <TEST_WARN>: BeforeSceneLoad just started running: 15210ms , Thread info: Name: , ID: 1, Priority: Normal, IsBackground: False
+* <TEST_WARN>: BeforeSceneLoad just finished running: 18209ms
+* <TEST_WARN>: Awake just started running: 18210ms , Thread info: Name: , ID: 1, Priority: Normal, IsBackground: False
+* <TEST_WARN>: Awake just finished running: 21210ms
+* <TEST_WARN>: OnEnable just started running: 21211ms , Thread info: Name: , ID: 1, Priority: Normal, IsBackground: False
+* <TEST_WARN>: OnEnable just finished running: 24211ms
+* <TEST_WARN>: AfterSceneLoad just started running: 24218ms , Thread info: Name: , ID: 1, Priority: Normal, IsBackground: False
+* <TEST_WARN>: AfterSceneLoad just finished running: 27219ms
+* <TEST_WARN>: RuntimeInitializeOnLoadMethod just started running: 27219ms , Thread info: Name: , ID: 1, Priority: Normal, IsBackground: False
+* <TEST_WARN>: RuntimeInitializeOnLoadMethod just finished running: 30220ms
+* <TEST_WARN>: Start just started running: 30749ms , Thread info: Name: , ID: 1, Priority: Normal, IsBackground: False
+* <TEST_WARN>: Start just finished running: 33749ms
+* <TEST_WARN>: FixedUpdate just started running: 33750ms , Thread info: Name: , ID: 1, Priority: Normal, IsBackground: False
+* <TEST_WARN>: FixedUpdate just finished running: 36750ms
+* <TEST_WARN>: Update just started running: 36759ms , Thread info: Name: , ID: 1, Priority: Normal, IsBackground: False
+* <TEST_WARN>: Update just finished running: 39759ms
+* <TEST_WARN>: LateUpdate just started running: 39761ms , Thread info: Name: , ID: 1, Priority: Normal, IsBackground: False
+* <TEST_WARN>: LateUpdate just finished running: 42762ms
+
+
+In the editor run, there was a 35-40 second delay before the Editor managed to enter Play Mode. This appear to be because Unity finishes running the static Constructor, the two non-static Constructor runs, and all of the RuntimeInitializeOnLoadMethod methods before Play Mode is entered. 
+
+Running the built version was also noticeably delayed compared to the first test. There was a delay in a window appearing after the program's icon appeared on the taskbar, as well as a delay before the splash screen ended. The splash screen also never drew the "Powered by Unity" animation; It just went straight from what appears to be the first frame of the animation to the game camera's view.
+
+Unity doesn't give either of the observed threads a name. They are also not background threads, and have a Normal priority. 
+
+
+### Test 3
+These are the results of running the second script with the test 3 modification noted in the "**Testing code**" section.
+
+These are the results from running it in the Editor:
+* <TEST_WARN>: EngineManager Static Constructor just ran: 0ms
+* <TEST_WARN>: EngineManager Constructor just ran in main thread: 4ms
+* <TEST_WARN>: EngineManager Constructor just started running in a separate thread: 1858ms , Thread info: ID: 127
+* <TEST_WARN>: EngineManager Constructor just finished running in a separate thread: 4860ms
+* <TEST_WARN>: SubsystemRegistration just ran: 4865ms
+* <TEST_WARN>: AfterAssembliesLoaded just ran: 4867ms
+* <TEST_WARN>: BeforeSplashScreen just ran: 4867ms
+* <TEST_WARN>: BeforeSceneLoad just ran: 4883ms
+* <TEST_WARN>: Awake just ran: 4884ms
+* <TEST_WARN>: OnEnable just ran: 4884ms
+* <TEST_WARN>: AfterSceneLoad just ran: 4966ms
+* <TEST_WARN>: RuntimeInitializeOnLoadMethodDefault just ran: 4967ms
+* <TEST_WARN>: Start just ran: 5010ms
+* <TEST_WARN>: FixedUpdate just ran for the first time: 5011ms
+* <TEST_WARN>: Update just ran for the first time: 5016ms
+* <TEST_WARN>: LateUpdate just ran for the first time: 5017ms
+
+
+These are the results of the built Windows 64-bit run:
+* <TEST_WARN>: EngineManager Static Constructor just ran: 0ms
+* <TEST_WARN>: SubsystemRegistration just ran: 3ms
+* <TEST_WARN>: AfterAssembliesLoaded just ran: 4ms
+* <TEST_WARN>: BeforeSplashScreen just ran: 41ms
+* <TEST_WARN>: EngineManager Constructor just started running in a separate thread: 48ms , Thread info: ID: 3
+* <TEST_WARN>: EngineManager Constructor just finished running in a separate thread: 3050ms
+* <TEST_WARN>: BeforeSceneLoad just ran: 3126ms
+* <TEST_WARN>: Awake just ran: 3126ms
+* <TEST_WARN>: OnEnable just ran: 3127ms
+* <TEST_WARN>: AfterSceneLoad just ran: 3132ms
+* <TEST_WARN>: RuntimeInitializeOnLoadMethodDefault just ran: 3132ms
+* <TEST_WARN>: Start just ran: 3645ms
+* <TEST_WARN>: FixedUpdate just ran for the first time: 3646ms
+* <TEST_WARN>: Update just ran for the first time: 3651ms
+* <TEST_WARN>: LateUpdate just ran for the first time: 3652ms
+
+
+As was the case in Test 2, the Unity Editor was delayed in entering Play Mode. Specifically, there was a message box which reported that the Editor was waiting for some code to finish running. For the built version, the same delay in a window appearing after the program's icon appeared on the taskbar that was observed in Test 2 was present in this build. On the other hand, the delay before the splash screen ended was not present. That said, the splash screen also never drew the "Powered by Unity" animation. As in Test 2, it just went straight from what appears to be the first frame of the animation to the game camera's view.
+
+
+### Test 4
+These are the results of running the third script noted in the "**Testing code**" section.
+
+These are the results from running it in the Editor:
+* <TEST_WARN>: EngineManager Static Constructor just ran: 2ms
+* <TEST_WARN>: EngineManager Constructor just ran: 5ms
+* <TEST_WARN>: EngineManager Static Constructor just started running in a separate thread: 4ms , Thread info: ID: 205
+* <TEST_WARN>: EngineManager Constructor just started running in a separate thread: 5ms , Thread info: ID: 206
+* <TEST_WARN>: EngineManager Constructor just ran in main thread: 1948ms
+* <TEST_WARN>: EngineManager Constructor just started running in a separate thread: 1948ms , Thread info: ID: 212
+* <TEST_WARN>: SubsystemRegistration just ran: 1957ms
+* <TEST_WARN>: SubsystemRegistration just started running in a separate thread: 1957ms , Thread info: ID: 213
+* <TEST_WARN>: AfterAssembliesLoaded just ran: 1959ms
+* <TEST_WARN>: AfterAssembliesLoaded just started running in a separate thread: 1960ms , Thread info: ID: 214
+* <TEST_WARN>: BeforeSplashScreen just ran: 1960ms
+* <TEST_WARN>: BeforeSplashScreen just started running in a separate thread: 1960ms , Thread info: ID: 215
+* <TEST_WARN>: BeforeSceneLoad just ran: 1980ms
+* <TEST_WARN>: BeforeSceneLoad just started running in a separate thread: 1980ms , Thread info: ID: 216
+* <TEST_WARN>: Awake just ran: 1981ms
+* <TEST_WARN>: Awake just started running in a separate thread: 1981ms , Thread info: ID: 217
+* <TEST_WARN>: OnEnable just ran: 1982ms
+* <TEST_WARN>: OnEnable just started running in a separate thread: 1982ms , Thread info: ID: 218
+* <TEST_WARN>: AfterSceneLoad just ran: 2074ms
+* <TEST_WARN>: AfterSceneLoad just started running in a separate thread: 2074ms , Thread info: ID: 219
+* <TEST_WARN>: RuntimeInitializeOnLoadMethodDefault just ran: 2075ms
+* <TEST_WARN>: RuntimeInitializeOnLoadMethodDefault just started running in a separate thread: 2075ms , Thread info: ID: 220
+* <TEST_WARN>: Start just ran: 2086ms
+* <TEST_WARN>: Start just started running in a separate thread: 2086ms , Thread info: ID: 221
+* <TEST_WARN>: FixedUpdate just ran for the first time: 2088ms
+* <TEST_WARN>: FixedUpdate just started running in a separate thread: 2088ms , Thread info: ID: 222
+* <TEST_WARN>: Update just ran for the first time: 2093ms
+* <TEST_WARN>: Update just started running in a separate thread: 2093ms , Thread info: ID: 223
+* <TEST_WARN>: LateUpdate just ran for the first time: 2095ms
+* <TEST_WARN>: LateUpdate just started running in a separate thread: 2095ms , Thread info: ID: 224
+* <TEST_WARN>: EngineManager Constructor just finished running in a separate thread: 3006ms
+* <TEST_WARN>: EngineManager Static Constructor just finished running in a separate thread: 3006ms
+* <TEST_WARN>: EngineManager Constructor just finished running in a separate thread: 4950ms
+* <TEST_WARN>: SubsystemRegistration just finished running in a separate thread: 4958ms
+* <TEST_WARN>: AfterAssembliesLoaded just finished running in a separate thread: 4960ms
+* <TEST_WARN>: BeforeSplashScreen just finished running in a separate thread: 4961ms
+* <TEST_WARN>: BeforeSceneLoad just finished running in a separate thread: 4981ms
+* <TEST_WARN>: Awake just finished running in a separate thread: 4982ms
+* <TEST_WARN>: OnEnable just finished running in a separate thread: 4983ms
+* <TEST_WARN>: AfterSceneLoad just finished running in a separate thread: 5074ms
+* <TEST_WARN>: RuntimeInitializeOnLoadMethodDefault just finished running in a separate thread: 5075ms
+* <TEST_WARN>: Start just finished running in a separate thread: 5086ms
+* <TEST_WARN>: FixedUpdate just finished running in a separate thread: 5088ms
+* <TEST_WARN>: Update just finished running in a separate thread: 5094ms
+* <TEST_WARN>: LateUpdate just finished running in a separate thread: 5096ms
+
+
+These are the results of the built Windows 64-bit run:
+* <TEST_WARN>: EngineManager Static Constructor just ran: 2ms
+* <TEST_WARN>: SubsystemRegistration just ran: 5ms
+* <TEST_WARN>: SubsystemRegistration just started running in a separate thread: 5ms , Thread info: ID: 4
+* <TEST_WARN>: EngineManager Static Constructor just started running in a separate thread: 5ms , Thread info: ID: 3
+* <TEST_WARN>: AfterAssembliesLoaded just ran: 9ms
+* <TEST_WARN>: AfterAssembliesLoaded just started running in a separate thread: 9ms , Thread info: ID: 5
+* <TEST_WARN>: BeforeSplashScreen just ran: 48ms
+* <TEST_WARN>: BeforeSplashScreen just started running in a separate thread: 48ms , Thread info: ID: 6
+* <TEST_WARN>: EngineManager Constructor just started running in a separate thread: 61ms , Thread info: ID: 8
+* <TEST_WARN>: EngineManager Constructor just ran: 61ms
+* <TEST_WARN>: BeforeSceneLoad just ran: 2078ms
+* <TEST_WARN>: BeforeSceneLoad just started running in a separate thread: 2078ms , Thread info: ID: 9
+* <TEST_WARN>: Awake just ran: 2078ms
+* <TEST_WARN>: Awake just started running in a separate thread: 2078ms , Thread info: ID: 10
+* <TEST_WARN>: OnEnable just started running in a separate thread: 2078ms , Thread info: ID: 11
+* <TEST_WARN>: OnEnable just ran: 2078ms
+* <TEST_WARN>: AfterSceneLoad just started running in a separate thread: 2089ms , Thread info: ID: 12
+* <TEST_WARN>: AfterSceneLoad just ran: 2089ms
+* <TEST_WARN>: RuntimeInitializeOnLoadMethodDefault just ran: 2089ms
+* <TEST_WARN>: RuntimeInitializeOnLoadMethodDefault just started running in a separate thread: 2089ms , Thread info: ID: 13
+* <TEST_WARN>: Start just started running in a separate thread: 2603ms , Thread info: ID: 14
+* <TEST_WARN>: Start just ran: 2603ms
+* <TEST_WARN>: FixedUpdate just ran for the first time: 2604ms
+* <TEST_WARN>: FixedUpdate just started running in a separate thread: 2604ms , Thread info: ID: 15
+* <TEST_WARN>: Update just ran for the first time: 2611ms
+* <TEST_WARN>: Update just started running in a separate thread: 2611ms , Thread info: ID: 16
+* <TEST_WARN>: LateUpdate just started running in a separate thread: 2612ms , Thread info: ID: 17
+* <TEST_WARN>: LateUpdate just ran for the first time: 2612ms
+* <TEST_WARN>: AfterAssembliesLoaded just finished running in a separate thread: 3009ms
+* <TEST_WARN>: EngineManager Static Constructor just finished running in a separate thread: 3009ms
+* <TEST_WARN>: SubsystemRegistration just finished running in a separate thread: 3009ms
+* <TEST_WARN>: BeforeSplashScreen just finished running in a separate thread: 3048ms
+* <TEST_WARN>: EngineManager Constructor just finished running in a separate thread: 3061ms
+* <TEST_WARN>: Awake just finished running in a separate thread: 5079ms
+* <TEST_WARN>: BeforeSceneLoad just finished running in a separate thread: 5079ms
+* <TEST_WARN>: OnEnable just finished running in a separate thread: 5080ms
+* <TEST_WARN>: AfterSceneLoad just finished running in a separate thread: 5090ms
+* <TEST_WARN>: RuntimeInitializeOnLoadMethodDefault just finished running in a separate thread: 5090ms
+* <TEST_WARN>: Start just finished running in a separate thread: 5603ms
+* <TEST_WARN>: FixedUpdate just finished running in a separate thread: 5605ms
+* <TEST_WARN>: Update just finished running in a separate thread: 5611ms
+* <TEST_WARN>: LateUpdate just finished running in a separate thread: 5612ms
+
+With this test, performance of the Editor and built versions returned to normal. The delays that prviously prevented the Editor from entering Play Mode were no longer present. The built version also now performed as it should. The game's window appeared as soon as it's taskbar icon appeared, and the splash screen appeared and ran as normal.
+
+
+## Interpretation of results
+### Test 1
+The Unity engine runs the startup methods in the following order for built versions:
+* Class' Static Constructor
+* RuntimeInitializeOnLoadMethod with SubsystemRegistration argument
+* RuntimeInitializeOnLoadMethod with AfterAssembliesLoaded argument
+* RuntimeInitializeOnLoadMethod with BeforeSplashScreen argument
+* Class' Public Constructor
+* RuntimeInitializeOnLoadMethod with BeforeSceneLoad argument
+* MonoBehavior's Awake method
+* MonoBehavior's OnEnable method
+* RuntimeInitializeOnLoadMethod with AfterSceneLoad argument
+* RuntimeInitializeOnLoadMethod with no/default argument
+* MonoBehavior's Start method
+* MonoBehavior's FixedUpdate method
+* MonoBehavior's Update method
+* MonoBehavior's LateUpdate method
+
+The Editor version runs these methods in almost the same order. The only difference is that the two Public Constructor runs happens between the Static Constructor and RuntimeInitializeOnLoadMethod with SubsystemRegistration, instead of between BeforeSplashScreen and BeforeSceneLoad.
+
+The timing of the built version's method calls also indicates that the Constructors, as well as RuntimeInitializeOnLoadMethod with the SubsystemRegistration, AfterAssembliesLoaded, or BeforeSplashScreen argument runs before the splash screen starts. The splash screen then blocks the rest of the methods from executing until it is finished.
+
+The Editor version's timings indicate that (other than the Static and first Public Constructor runs) every method is executed sequentially with no significant delay between them. The Static and first Public Constructor runs probably happen while the Editor is still setting up some things in the game instance, with the rest happening after this is finished.
+
+
+### Test 2
+The results indicate that the observed delays and oddities happened because each method ran at it's specific time, in the same order as in Test 1, and the next method ran only after the previous one finished. They also indicate that these methods either run in Unity's main thread or block the main thread from continuing until finished. 
+
+Otherwise, Unity appears to run almost every single method in the main thread, or at least the Editor runs them in the same thread that the game's environment runs in. The only exception to this rule is the non-static Constructor. The built version runs it once in a separate thread. The Editor runs this non-static Constructor twice. The first happens in the main thread, but the next runs in a separate thread as well. That said, it appears that even though the Constructor was running in a separate thread from the other methods, the engine still waited for the Constructor to finish before executing the next method in the queue (SubsystemRegistration or BeforeSceneLoad).
+
+
+### Test 3
+As was observed in Test 2, the background thread Unity uses to run the non-Static Constructor blocks the main thread from running until it is finished.
+
+
+### Test 4
+To likely no surprise of anyone reading this, pushing the long running code into a separate thread for each startup method means that Unity performance is back to Test 1 levels. 
+
+
+## Conclusions and Recommendations
+My recommendation, from the data gathered for this report, is to use a static method with the RuntimeInitializeOnLoadMethod attribute attached to it. This attribute should also be declared with the BeforeSceneLoad argument. This, in my opinion, gives the best balance between running your code before the splash screen's delays, and giving Unity enough time to get itself setup for your game to run.
+
+Alternatively, if you have to have your code run as soon as possible after your game starts running, I would normally recommend putting it in a Static Constructor. However, in the editor, the Constructors were called any time the script was compiled, including after making changes to it and while building the Windows version. For this reason, my recommendation here is a static method with the RuntimeInitializeOnLoadMethod attribute attached and SubsystemRegistration argument declared. Alternatively, you can still use the Static Constructor without the problems it causes in the Editor with the following:
+```c#
+#if UNITY_EDITOR
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void Init()
+    {
+        // Your code goes here.
+    }
+#else
+    static ClassName()
+    {
+        // Your code goes here.
+    }
+#endif
+```
+
+or this:
+```c#
+#if !UNITY_EDITOR
+    static ClassName()
+    {
+        Init();
+    }
+#else
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+#endif
+    private static void Init()
+    {
+        // Your code goes here.
+    }
+```
+
+
+Keep in mind that all of these methods will block the main thread until they finish. Because of this, if your code takes more around 200 milliseconds to run, it is best to have your chosen method create a thread that will be used to execute your early running code. This will prevent the main thread from being blocked, but will also mean that you won't have access to much of Unity's API.
+
+
+## Testing code
+I am licensing the code within this heading under the [CC0](https://creativecommons.org/share-your-work/public-domain/cc0/), which effectively means that you can do whatever you want with it. 
+
+This test script was used to gather the first set of results for Test 1, to check when each method runs in relation to each other:
+```c#
+public class EngineManager : MonoBehaviour
+{
+    private bool _updateRun;
+    private bool _fixedUpdateRun;
+    private bool _lateUpdateRun;
+    private static readonly Stopwatch Stopwatch = Stopwatch.StartNew();
+
+    public EngineManager()
+    {
+        Debug.LogWarning($"<TEST_WARN>: EngineManager Constructor just started running: {Stopwatch.ElapsedMilliseconds.ToString()}ms");
+    }
+    
+    static EngineManager()
+    {
+        Debug.LogWarning($"<TEST_WARN>: EngineManager Static Constructor just ran: {Stopwatch.ElapsedMilliseconds.ToString()}ms");
+    }
+    
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void SubSystemRegistration()
+    {
+        Debug.LogWarning($"<TEST_WARN>: SubsystemRegistration just ran: {Stopwatch.ElapsedMilliseconds.ToString()}ms");
+    }
+    
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterAssembliesLoaded)]
+    private static void AfterAssembliesLoaded()
+    {
+        Debug.LogWarning($"<TEST_WARN>: AfterAssembliesLoaded just ran: {Stopwatch.ElapsedMilliseconds.ToString()}ms");
+    }
+    
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSplashScreen)]
+    private static void BeforeSplashScreen()
+    {
+        Debug.LogWarning($"<TEST_WARN>: BeforeSplashScreen just ran: {Stopwatch.ElapsedMilliseconds.ToString()}ms");
+    }
+    
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    private static void BeforeSceneLoad()
+    {
+        Debug.LogWarning($"<TEST_WARN>: BeforeSceneLoad just ran: {Stopwatch.ElapsedMilliseconds.ToString()}ms");
+    }
+    
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    private static void AfterSceneLoad()
+    {
+        Debug.LogWarning($"<TEST_WARN>: AfterSceneLoad just ran: {Stopwatch.ElapsedMilliseconds.ToString()}ms");
+    }
+    
+    [RuntimeInitializeOnLoadMethod]
+    private static void RuntimeInitializeOnLoadMethodDefault()
+    {
+        Debug.LogWarning($"<TEST_WARN>: RuntimeInitializeOnLoadMethodDefault just ran: {Stopwatch.ElapsedMilliseconds.ToString()}ms");
+    }
+
+    private void Awake()
+    {
+        Debug.LogWarning($"<TEST_WARN>: Awake just ran: {Stopwatch.ElapsedMilliseconds.ToString()}ms");
+    }
+
+    private void Start()
+    {
+        Debug.LogWarning($"<TEST_WARN>: Start just ran: {Stopwatch.ElapsedMilliseconds.ToString()}ms");
+    }
+
+    private void OnEnable()
+    {
+        Debug.LogWarning($"<TEST_WARN>: OnEnable just ran: {Stopwatch.ElapsedMilliseconds.ToString()}ms");
+    }
+
+    private void Update()
+    {
+        if (!_updateRun)
+        {
+            Debug.LogWarning($"<TEST_WARN>: Update just ran for the first time: {Stopwatch.ElapsedMilliseconds.ToString()}ms");
+            _updateRun = true;
+        }
+    }
+
+    private void FixedUpdate()
+    {
+        if (!_fixedUpdateRun)
+        {
+            Debug.LogWarning($"<TEST_WARN>: FixedUpdate just ran for the first time: {Stopwatch.ElapsedMilliseconds.ToString()}ms");
+            _fixedUpdateRun = true;
+        }
+    }
+
+    private void LateUpdate()
+    {
+        if (!_lateUpdateRun)
+        {
+            Debug.LogWarning($"<TEST_WARN>: LateUpdate just ran for the first time: {Stopwatch.ElapsedMilliseconds.ToString()}ms");
+            _lateUpdateRun = true;
+        }
+    }
+}
+```
+
+This test script was used to gather the second set of results for Test 2, to check whether a startup method that takes a long time to run blocks other methods from running, as well as identify which threads are being used to run them:
+```c#
+public class EngineManager : MonoBehaviour
+{
+    private bool _updateRun;
+    private bool _fixedUpdateRun;
+    private bool _lateUpdateRun;
+    private static readonly Stopwatch Stopwatch = Stopwatch.StartNew();
+
+    public EngineManager()
+    {
+        Thread thisThread = Thread.CurrentThread;
+        Debug.LogWarning($"<TEST_WARN>: EngineManager Constructor just started running: {Stopwatch.ElapsedMilliseconds.ToString()}ms , " +
+                         $"Thread info: Name: {thisThread.Name}, ID: {thisThread.ManagedThreadId.ToString()}, Priority: {thisThread.Priority}, " +
+                         $"IsBackground: {thisThread.IsBackground.ToString()}");
+        Thread.Sleep(3000);
+        Debug.LogWarning($"<TEST_WARN>: EngineManager Constructor just finished running: {Stopwatch.ElapsedMilliseconds.ToString()}ms");
+    }
+    
+    static EngineManager()
+    {
+        Thread thisThread = Thread.CurrentThread;
+        Debug.LogWarning($"<TEST_WARN>: EngineManager Static Constructor just started running: {Stopwatch.ElapsedMilliseconds.ToString()}ms , " +
+                         $"Thread info: Name: {thisThread.Name}, ID: {thisThread.ManagedThreadId.ToString()}, Priority: {thisThread.Priority}, " +
+                         $"IsBackground: {thisThread.IsBackground.ToString()}");
+        Thread.Sleep(3000);
+        Debug.LogWarning($"<TEST_WARN>: EngineManager Static Constructor just finished running: {Stopwatch.ElapsedMilliseconds.ToString()}ms");
+    }
+    
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void SubSystemRegistration()
+    {
+        Thread thisThread = Thread.CurrentThread;
+        Debug.LogWarning($"<TEST_WARN>: SubsystemRegistration just started running: {Stopwatch.ElapsedMilliseconds.ToString()}ms , " +
+                         $"Thread info: Name: {thisThread.Name}, ID: {thisThread.ManagedThreadId.ToString()}, Priority: {thisThread.Priority}, " +
+                         $"IsBackground: {thisThread.IsBackground.ToString()}");
+        Thread.Sleep(3000);
+        Debug.LogWarning($"<TEST_WARN>: SubsystemRegistration just finished running: {Stopwatch.ElapsedMilliseconds.ToString()}ms");
+    }
+    
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterAssembliesLoaded)]
+    private static void AfterAssembliesLoaded()
+    {
+        Thread thisThread = Thread.CurrentThread;
+        Debug.LogWarning($"<TEST_WARN>: AfterAssembliesLoaded just started running: {Stopwatch.ElapsedMilliseconds.ToString()}ms , " +
+                         $"Thread info: Name: {thisThread.Name}, ID: {thisThread.ManagedThreadId.ToString()}, Priority: {thisThread.Priority}, " +
+                         $"IsBackground: {thisThread.IsBackground.ToString()}");
+        Thread.Sleep(3000);
+        Debug.LogWarning($"<TEST_WARN>: AfterAssembliesLoaded just finished running: {Stopwatch.ElapsedMilliseconds.ToString()}ms");
+    }
+    
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSplashScreen)]
+    private static void BeforeSplashScreen()
+    {
+        Thread thisThread = Thread.CurrentThread;
+        Debug.LogWarning($"<TEST_WARN>: BeforeSplashScreen just started running: {Stopwatch.ElapsedMilliseconds.ToString()}ms , " +
+                         $"Thread info: Name: {thisThread.Name}, ID: {thisThread.ManagedThreadId.ToString()}, Priority: {thisThread.Priority}, " +
+                         $"IsBackground: {thisThread.IsBackground.ToString()}");
+        Thread.Sleep(3000);
+        Debug.LogWarning($"<TEST_WARN>: BeforeSplashScreen just finished running: {Stopwatch.ElapsedMilliseconds.ToString()}ms");
+    }
+    
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    private static void BeforeSceneLoad()
+    {
+        Thread thisThread = Thread.CurrentThread;
+        Debug.LogWarning($"<TEST_WARN>: BeforeSceneLoad just started running: {Stopwatch.ElapsedMilliseconds.ToString()}ms , " +
+                         $"Thread info: Name: {thisThread.Name}, ID: {thisThread.ManagedThreadId.ToString()}, Priority: {thisThread.Priority}, " +
+                         $"IsBackground: {thisThread.IsBackground.ToString()}");
+        Thread.Sleep(3000);
+        Debug.LogWarning($"<TEST_WARN>: BeforeSceneLoad just finished running: {Stopwatch.ElapsedMilliseconds.ToString()}ms");
+    }
+    
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    private static void AfterSceneLoad()
+    {
+        Thread thisThread = Thread.CurrentThread;
+        Debug.LogWarning($"<TEST_WARN>: AfterSceneLoad just started running: {Stopwatch.ElapsedMilliseconds.ToString()}ms , " +
+                         $"Thread info: Name: {thisThread.Name}, ID: {thisThread.ManagedThreadId.ToString()}, Priority: {thisThread.Priority}, " +
+                         $"IsBackground: {thisThread.IsBackground.ToString()}");
+        Thread.Sleep(3000);
+        Debug.LogWarning($"<TEST_WARN>: AfterSceneLoad just finished running: {Stopwatch.ElapsedMilliseconds.ToString()}ms");
+    }
+    
+    [RuntimeInitializeOnLoadMethod]
+    private static void RuntimeInitializeOnLoadMethodDefault()
+    {
+        Thread thisThread = Thread.CurrentThread;
+        Debug.LogWarning($"<TEST_WARN>: RuntimeInitializeOnLoadMethod just started running: {Stopwatch.ElapsedMilliseconds.ToString()}ms , " +
+                         $"Thread info: Name: {thisThread.Name}, ID: {thisThread.ManagedThreadId.ToString()}, Priority: {thisThread.Priority}, " +
+                         $"IsBackground: {thisThread.IsBackground.ToString()}");
+        Thread.Sleep(3000);
+        Debug.LogWarning($"<TEST_WARN>: RuntimeInitializeOnLoadMethod just finished running: {Stopwatch.ElapsedMilliseconds.ToString()}ms");
+    }
+
+    private void Awake()
+    {
+        Thread thisThread = Thread.CurrentThread;
+        Debug.LogWarning($"<TEST_WARN>: Awake just started running: {Stopwatch.ElapsedMilliseconds.ToString()}ms , " +
+                         $"Thread info: Name: {thisThread.Name}, ID: {thisThread.ManagedThreadId.ToString()}, Priority: {thisThread.Priority}, " +
+                         $"IsBackground: {thisThread.IsBackground.ToString()}");
+        Thread.Sleep(3000);
+        Debug.LogWarning($"<TEST_WARN>: Awake just finished running: {Stopwatch.ElapsedMilliseconds.ToString()}ms");
+    }
+
+    private void Start()
+    {
+        Thread thisThread = Thread.CurrentThread;
+        Debug.LogWarning($"<TEST_WARN>: Start just started running: {Stopwatch.ElapsedMilliseconds.ToString()}ms , " +
+                         $"Thread info: Name: {thisThread.Name}, ID: {thisThread.ManagedThreadId.ToString()}, Priority: {thisThread.Priority}, " +
+                         $"IsBackground: {thisThread.IsBackground.ToString()}");
+        Thread.Sleep(3000);
+        Debug.LogWarning($"<TEST_WARN>: Start just finished running: {Stopwatch.ElapsedMilliseconds.ToString()}ms");
+    }
+
+    private void OnEnable()
+    {
+        Thread thisThread = Thread.CurrentThread;
+        Debug.LogWarning($"<TEST_WARN>: OnEnable just started running: {Stopwatch.ElapsedMilliseconds.ToString()}ms , " +
+                         $"Thread info: Name: {thisThread.Name}, ID: {thisThread.ManagedThreadId.ToString()}, Priority: {thisThread.Priority}, " +
+                         $"IsBackground: {thisThread.IsBackground.ToString()}");
+        Thread.Sleep(3000);
+        Debug.LogWarning($"<TEST_WARN>: OnEnable just finished running: {Stopwatch.ElapsedMilliseconds.ToString()}ms");
+    }
+
+    private void Update()
+    {
+        if (!_updateRun)
+        {
+            Thread thisThread = Thread.CurrentThread;
+            Debug.LogWarning($"<TEST_WARN>: Update just started running: {Stopwatch.ElapsedMilliseconds.ToString()}ms , " +
+                             $"Thread info: Name: {thisThread.Name}, ID: {thisThread.ManagedThreadId.ToString()}, Priority: {thisThread.Priority}, " +
+                             $"IsBackground: {thisThread.IsBackground.ToString()}");
+            Thread.Sleep(3000);
+            Debug.LogWarning($"<TEST_WARN>: Update just finished running: {Stopwatch.ElapsedMilliseconds.ToString()}ms");
+            _updateRun = true;
+        }
+    }
+
+    private void FixedUpdate()
+    {
+        if (!_fixedUpdateRun)
+        {
+            Thread thisThread = Thread.CurrentThread;
+            Debug.LogWarning($"<TEST_WARN>: FixedUpdate just started running: {Stopwatch.ElapsedMilliseconds.ToString()}ms , " +
+                             $"Thread info: Name: {thisThread.Name}, ID: {thisThread.ManagedThreadId.ToString()}, Priority: {thisThread.Priority}, " +
+                             $"IsBackground: {thisThread.IsBackground.ToString()}");
+            Thread.Sleep(3000);
+            Debug.LogWarning($"<TEST_WARN>: FixedUpdate just finished running: {Stopwatch.ElapsedMilliseconds.ToString()}ms");
+            _fixedUpdateRun = true;
+        }
+    }
+
+    private void LateUpdate()
+    {
+        if (!_lateUpdateRun)
+        {
+            Thread thisThread = Thread.CurrentThread;
+            Debug.LogWarning($"<TEST_WARN>: LateUpdate just started running: {Stopwatch.ElapsedMilliseconds.ToString()}ms , " +
+                             $"Thread info: Name: {thisThread.Name}, ID: {thisThread.ManagedThreadId.ToString()}, Priority: {thisThread.Priority}, " +
+                             $"IsBackground: {thisThread.IsBackground.ToString()}");
+            Thread.Sleep(3000);
+            Debug.LogWarning($"<TEST_WARN>: LateUpdate just finished running: {Stopwatch.ElapsedMilliseconds.ToString()}ms");
+            _lateUpdateRun = true;
+        }
+    }
+}
+```
+
+The test script used to gather the third set of results for Test 3 is mostly the same as the Test 2 script above, with the following change made to the Public Constructor. This test was to confirm whether the only startup method that runs in a background thread managed by Unity blocks other methods from running while busy with a long job:
+```c#
+public EngineManager()
+{
+    Thread thisThread = Thread.CurrentThread;
+    if (thisThread.ManagedThreadId == 1)
+    {
+        Debug.LogWarning($"<TEST_WARN>: EngineManager Constructor just ran in main thread: {Stopwatch.ElapsedMilliseconds.ToString()}ms");
+        return;
+    }
+
+    Debug.LogWarning(
+        $"<TEST_WARN>: EngineManager Constructor just started running in a separate thread: {Stopwatch.ElapsedMilliseconds.ToString()}ms , " +
+        $"Thread info: ID: {thisThread.ManagedThreadId.ToString()}");
+    Thread.Sleep(3000);
+    Debug.LogWarning(
+        $"<TEST_WARN>: EngineManager Constructor just finished running in a separate thread: {Stopwatch.ElapsedMilliseconds.ToString()}ms");
+}
+```
+
+Finally, this test script was used to gather the fourth set of results for Test 4, to what happens if the long running protion of Test 2's code is moved into separate threads:
+```c#
+public class EngineManager : MonoBehaviour
+{
+    private bool _updateRun;
+    private bool _fixedUpdateRun;
+    private bool _lateUpdateRun;
+    private static readonly Stopwatch Stopwatch = Stopwatch.StartNew();
+
+    public EngineManager()
+    {
+        Thread newThread = new Thread(ThreadCode);
+        newThread.Start("EngineManager Constructor");
+        Debug.LogWarning($"<TEST_WARN>: EngineManager Constructor just ran: {Stopwatch.ElapsedMilliseconds.ToString()}ms");
+    }
+    
+    static EngineManager()
+    {
+        Thread newThread = new Thread(ThreadCode);
+        newThread.Start("EngineManager Static Constructor");
+        Debug.LogWarning($"<TEST_WARN>: EngineManager Static Constructor just ran: {Stopwatch.ElapsedMilliseconds.ToString()}ms");
+    }
+    
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void SubSystemRegistration()
+    {
+        Thread newThread = new Thread(ThreadCode);
+        newThread.Start("SubsystemRegistration");
+        Debug.LogWarning($"<TEST_WARN>: SubsystemRegistration just ran: {Stopwatch.ElapsedMilliseconds.ToString()}ms");
+    }
+    
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterAssembliesLoaded)]
+    private static void AfterAssembliesLoaded()
+    {
+        Thread newThread = new Thread(ThreadCode);
+        newThread.Start("AfterAssembliesLoaded");
+        Debug.LogWarning($"<TEST_WARN>: AfterAssembliesLoaded just ran: {Stopwatch.ElapsedMilliseconds.ToString()}ms");
+    }
+    
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSplashScreen)]
+    private static void BeforeSplashScreen()
+    {
+        Thread newThread = new Thread(ThreadCode);
+        newThread.Start("BeforeSplashScreen");
+        Debug.LogWarning($"<TEST_WARN>: BeforeSplashScreen just ran: {Stopwatch.ElapsedMilliseconds.ToString()}ms");
+    }
+    
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    private static void BeforeSceneLoad()
+    {
+        Thread newThread = new Thread(ThreadCode);
+        newThread.Start("BeforeSceneLoad");
+        Debug.LogWarning($"<TEST_WARN>: BeforeSceneLoad just ran: {Stopwatch.ElapsedMilliseconds.ToString()}ms");
+    }
+    
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    private static void AfterSceneLoad()
+    {
+        Thread newThread = new Thread(ThreadCode);
+        newThread.Start("AfterSceneLoad");
+        Debug.LogWarning($"<TEST_WARN>: AfterSceneLoad just ran: {Stopwatch.ElapsedMilliseconds.ToString()}ms");
+    }
+    
+    [RuntimeInitializeOnLoadMethod]
+    private static void RuntimeInitializeOnLoadMethodDefault()
+    {
+        Thread newThread = new Thread(ThreadCode);
+        newThread.Start("RuntimeInitializeOnLoadMethodDefault");
+        Debug.LogWarning($"<TEST_WARN>: RuntimeInitializeOnLoadMethodDefault just ran: {Stopwatch.ElapsedMilliseconds.ToString()}ms");
+    }
+
+    private void Awake()
+    {
+        Thread newThread = new Thread(ThreadCode);
+        newThread.Start("Awake");
+        Debug.LogWarning($"<TEST_WARN>: Awake just ran: {Stopwatch.ElapsedMilliseconds.ToString()}ms");
+    }
+
+    private void Start()
+    {
+        Thread newThread = new Thread(ThreadCode);
+        newThread.Start("Start");
+        Debug.LogWarning($"<TEST_WARN>: Start just ran: {Stopwatch.ElapsedMilliseconds.ToString()}ms");
+    }
+
+    private void OnEnable()
+    {
+        Thread newThread = new Thread(ThreadCode);
+        newThread.Start("OnEnable");
+        Debug.LogWarning($"<TEST_WARN>: OnEnable just ran: {Stopwatch.ElapsedMilliseconds.ToString()}ms");
+    }
+
+    private void Update()
+    {
+        if (!_updateRun)
+        {
+            Thread newThread = new Thread(ThreadCode);
+            newThread.Start("Update");
+            Debug.LogWarning($"<TEST_WARN>: Update just ran for the first time: {Stopwatch.ElapsedMilliseconds.ToString()}ms");
+            _updateRun = true;
+        }
+    }
+
+    private void FixedUpdate()
+    {
+        if (!_fixedUpdateRun)
+        {
+            Thread newThread = new Thread(ThreadCode);
+            newThread.Start("FixedUpdate");
+            Debug.LogWarning($"<TEST_WARN>: FixedUpdate just ran for the first time: {Stopwatch.ElapsedMilliseconds.ToString()}ms");
+            _fixedUpdateRun = true;
+        }
+    }
+
+    private void LateUpdate()
+    {
+        if (!_lateUpdateRun)
+        {
+            Thread newThread = new Thread(ThreadCode);
+            newThread.Start("LateUpdate");
+            Debug.LogWarning($"<TEST_WARN>: LateUpdate just ran for the first time: {Stopwatch.ElapsedMilliseconds.ToString()}ms");
+            _lateUpdateRun = true;
+        }
+    }
+
+
+    private static void ThreadCode(object data)
+    {
+        string codePath = data.ToString();
+        Debug.LogWarning(
+            $"<TEST_WARN>: {codePath} just started running in a separate thread: {Stopwatch.ElapsedMilliseconds.ToString()}ms , " +
+            $"Thread info: ID: {Thread.CurrentThread.ManagedThreadId.ToString()}");
+        Thread.Sleep(3000);
+        Debug.LogWarning($"<TEST_WARN>: {codePath} just finished running in a separate thread: {Stopwatch.ElapsedMilliseconds.ToString()}ms");
+    }
+}
+```
