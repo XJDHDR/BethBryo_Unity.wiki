@@ -1,9 +1,9 @@
 ## The problem
-The usual way of running code in a Unity project is to attach your scripts to a GameObject, then place your code inside either a Start() or Update() method, depending on if you want the code to run once for the lifetime of the GameObject, or once every frame.
+The usual way of running code in a Unity project is to attach your scripts to a GameObject, then place your code inside either a Start() or Update() method, depending on if you want the code to run once for the lifetime of the GameObject, or once every frame. If you have any GameObjects defined in the scene that Unity loads at startup, any scripts attached to the GameObjects will therefore run from the moment you start the game.
 
-The main problem I've observed is that when you start your game, free versions of Unity show a splash screen before showing the game's content. This splash screen also blocks all MonoBehaviour methods from running until the splash screen has finished. Using just those methods means that your game can't do anything in the background while the splash screen is running. 
+When you start your game, free versions of Unity show a splash screen before showing the game's content. The main problem I've observed is that this splash screen also blocks all MonoBehaviour methods from running until the splash screen has finished. Using just those methods means that your game code can't do anything in the background while the splash screen is running. 
 
-The problem is that it would help a great deal if code could be executed in the background while the splash screen is running. This could be used to, for example, load resources in the background and shorten the time the game takes to start up. Is there a way to run code while the splash screen is running?
+It would help a great deal if code could be executed in the background while the splash screen is running. This could be used to, for example, load resources in the background and shorten the time the game takes to start up. Is there a way to run code while the splash screen is running?
 
 
 ## The solution
@@ -13,9 +13,9 @@ The answer is yes. However, this requires using methods that aren't associated w
 A feature built into C# is a class Constructor. This is a method that runs when an instance of that class is created, and is generally used to populate fields in the class with any data required before any of the class' methods or properties are accessed. However, any code can technically be executed inside a constructor, including invocations of other methods outside the class. Unity runs the Constructor for any script attached to a GameObject in the scene at startup.
 
 ### RuntimeInitializeOnLoadMethod Attribute
-Another way of executing methods in Unity is through the [RuntimeInitializeOnLoadMethod Attribute](https://docs.unity3d.com/ScriptReference/RuntimeInitializeOnLoadMethodAttribute.html). This is an Attribute you can add to any static method that takes no arguments and which returns nothing. The engine will then execute these methods. This Attribute has an argument that can optionally be used to define the [RuntimeInitializeLoadType](https://docs.unity3d.com/ScriptReference/RuntimeInitializeLoadType.html), which is used to determine when during the engine's startup the method executes. 
+Another way of executing methods in Unity is through the [RuntimeInitializeOnLoadMethod Attribute](https://docs.unity3d.com/ScriptReference/RuntimeInitializeOnLoadMethodAttribute.html). This is an Attribute you can add to any static method that takes no arguments and which returns nothing. The engine will then execute these methods. This Attribute has an argument that can optionally be used to define the [RuntimeInitializeLoadType](https://docs.unity3d.com/ScriptReference/RuntimeInitializeLoadType.html), which is used to determine at what point during the engine's startup procedure the method executes. 
 
-If the RuntimeInitializeLoadType is left at it's default value, the documentation indicates that the method will be executed after the Awake method. However, if the argument is changed to something else, the method will run at different times.
+If the RuntimeInitializeLoadType is left at it's default value, the documentation indicates that the method will be executed after the Awake method. However, if the argument is set to something else, the method will run at different times.
 
 You may find more info about this Attribute [here](https://uninomicon.com/runtimeinitializeonload).
 
@@ -30,7 +30,7 @@ The script was tasked with measuring the amount of time taken to run each method
 * The third test involved placing a 3 second Sleep call on only the public Constructor, since this method was observed as the only one that runs in a separate thread (though it is one managed by Unity).
 * The final test involved each of the above methods creating a separate thread that runs a 3 second Sleep call, to test the impact on startup performance that this had versus Test 2.
 
-All of these tests were done using Unity 2021.3.5
+Each of the above tests were run twice. The first was run in the Unity Editor. The second was run in a copy of the game that was built using the default Windows x64 build settings. All of these tests were done using Unity 2021.3.5
 
 
 ## Results
@@ -55,7 +55,7 @@ These are the results from running it in the Editor:
 * <TEST_WARN>: LateUpdate just ran for the first time: 2032ms
 
 
-These are the results of the built Windows 64-bit run:
+These are the results of the built version:
 * <TEST_WARN>: EngineManager Static Constructor just ran: 0ms
 * <TEST_WARN>: SubsystemRegistration just ran: 2ms
 * <TEST_WARN>: AfterAssembliesLoaded just ran: 6ms
@@ -113,7 +113,7 @@ These are the results from running it in the Editor:
 * <TEST_WARN>: LateUpdate just finished running: 47040ms
 
 
-These are the results of the built Windows 64-bit run:
+These are the results of the built version:
 * <TEST_WARN>: EngineManager Static Constructor just started running: 0ms , Thread info: Name: , ID: 1, Priority: Normal, IsBackground: False
 * <TEST_WARN>: EngineManager Static Constructor just finished running: 3021ms
 * <TEST_WARN>: SubsystemRegistration just started running: 3021ms , Thread info: Name: , ID: 1, Priority: Normal, IsBackground: False
@@ -148,7 +148,7 @@ In the editor run, there was a 35-40 second delay before the Editor managed to e
 
 Running the built version was also noticeably delayed compared to the first test. There was a delay in a window appearing after the program's icon appeared on the taskbar, as well as a delay before the splash screen ended. The splash screen also never drew the "Powered by Unity" animation; It just went straight from what appears to be the first frame of the animation to the game camera's view.
 
-Unity doesn't give either of the observed threads a name. They are also not background threads, and have a Normal priority. 
+Unity also runs most of the code in Thread 1 (presumably the Main thread), with a Public Constructor run being the only exception. It doesn't give either of the observed threads a name. They are also not background threads, and have a Normal priority. 
 
 
 ### Test 3
@@ -173,7 +173,7 @@ These are the results from running it in the Editor:
 * <TEST_WARN>: LateUpdate just ran for the first time: 5017ms
 
 
-These are the results of the built Windows 64-bit run:
+These are the results of the built version:
 * <TEST_WARN>: EngineManager Static Constructor just ran: 0ms
 * <TEST_WARN>: SubsystemRegistration just ran: 3ms
 * <TEST_WARN>: AfterAssembliesLoaded just ran: 4ms
@@ -191,7 +191,7 @@ These are the results of the built Windows 64-bit run:
 * <TEST_WARN>: LateUpdate just ran for the first time: 3652ms
 
 
-As was the case in Test 2, the Unity Editor was delayed in entering Play Mode. Specifically, there was a message box which reported that the Editor was waiting for some code to finish running. For the built version, the same delay in a window appearing after the program's icon appeared on the taskbar that was observed in Test 2 was present in this build. On the other hand, the delay before the splash screen ended was not present. That said, the splash screen also never drew the "Powered by Unity" animation. As in Test 2, it just went straight from what appears to be the first frame of the animation to the game camera's view.
+As was the case in Test 2, the Unity Editor was delayed in entering Play Mode. Specifically, there was a message box which reported that the Editor was waiting for some code to finish running. For the built version, the same delay in a window appearing after the program's icon appeared on the taskbar that was observed in Test 2 was present in this build. On the other hand, the delay before the splash screen ended was not present. That said, the splash screen also never drew the "Powered by Unity" animation. Instead, as soon as the game's window appeared, it just went straight from what appears to be the first frame of the animation to the game camera's view.
 
 
 ### Test 4
@@ -245,7 +245,7 @@ These are the results from running it in the Editor:
 * <TEST_WARN>: LateUpdate just finished running in a separate thread: 5096ms
 
 
-These are the results of the built Windows 64-bit run:
+These are the results of the built version:
 * <TEST_WARN>: EngineManager Static Constructor just ran: 2ms
 * <TEST_WARN>: SubsystemRegistration just ran: 5ms
 * <TEST_WARN>: SubsystemRegistration just started running in a separate thread: 5ms , Thread info: ID: 4
@@ -289,7 +289,7 @@ These are the results of the built Windows 64-bit run:
 * <TEST_WARN>: Update just finished running in a separate thread: 5611ms
 * <TEST_WARN>: LateUpdate just finished running in a separate thread: 5612ms
 
-With this test, performance of the Editor and built versions returned to normal. The delays that prviously prevented the Editor from entering Play Mode were no longer present. The built version also now performed as it should. The game's window appeared as soon as it's taskbar icon appeared, and the splash screen appeared and ran as normal.
+With this test, performance of the Editor and built versions returned to normal. The delays that previously prevented the Editor from entering Play Mode were no longer present. The built version also now performed as it should. The game's window appeared as soon as it's taskbar icon appeared, and the splash screen appeared and ran as normal.
 
 
 ## Interpretation of results
@@ -314,13 +314,11 @@ The Editor version runs these methods in almost the same order. The only differe
 
 The timing of the built version's method calls also indicates that the Constructors, as well as RuntimeInitializeOnLoadMethod with the SubsystemRegistration, AfterAssembliesLoaded, or BeforeSplashScreen argument runs before the splash screen starts. The splash screen then blocks the rest of the methods from executing until it is finished.
 
-The Editor version's timings indicate that (other than the Static and first Public Constructor runs) every method is executed sequentially with no significant delay between them. The Static and first Public Constructor runs probably happen while the Editor is still setting up some things in the game instance, with the rest happening after this is finished.
+The Editor version's timings indicate that every method is executed sequentially with no significant delay between them. The Static and first Public Constructor runs probably happen while the Editor is still setting up some things in the game instance, with the rest happening after this is finished.
 
 
 ### Test 2
-The results indicate that the observed delays and oddities happened because each method ran at it's specific time, in the same order as in Test 1, and the next method ran only after the previous one finished. They also indicate that these methods either run in Unity's main thread or block the main thread from continuing until finished. 
-
-Otherwise, Unity appears to run almost every single method in the main thread, or at least the Editor runs them in the same thread that the game's environment runs in. The only exception to this rule is the non-static Constructor. The built version runs it once in a separate thread. The Editor runs this non-static Constructor twice. The first happens in the main thread, but the next runs in a separate thread as well. That said, it appears that even though the Constructor was running in a separate thread from the other methods, the engine still waited for the Constructor to finish before executing the next method in the queue (SubsystemRegistration or BeforeSceneLoad).
+The results indicate that the observed delays and oddities happened because each method ran at it's specific time, in the same order as in Test 1, and the next method ran only after the previous one finished. Additionally, Unity appears to run almost every single method in the main thread, or at least the Editor runs them in the game's environment main thread (not necessarily the Editor's main thread). The only exception to this rule is the non-static Constructor. The built version runs it once in a separate thread. The Editor runs this non-static Constructor twice. The first happens in the main thread, but the next runs in a separate thread. That said, it appears that even though the Constructor was running in a separate thread from the other methods, the engine still blocked the main thread from proceeding while it waited for the Constructor to finish before executing the next method in the queue (SubsystemRegistration or BeforeSceneLoad).
 
 
 ### Test 3
@@ -328,11 +326,18 @@ As was observed in Test 2, the background thread Unity uses to run the non-Stati
 
 
 ### Test 4
-To likely no surprise of anyone reading this, pushing the long running code into a separate thread for each startup method means that Unity performance is back to Test 1 levels. 
+To likely no surprise of anyone reading this, pushing the long running code into separate threads independent of Unity's control for each startup method means that Unity's performance is back to Test 1 levels. 
 
 
 ## Conclusions and Recommendations
-My recommendation, from the data gathered for this report, is to use a static method with the RuntimeInitializeOnLoadMethod attribute attached to it. This attribute should also be declared with the BeforeSceneLoad argument. This, in my opinion, gives the best balance between running your code before the splash screen's delays, and giving Unity enough time to get itself setup for your game to run.
+My recommendation, from the data gathered for this report, is to use a static method with the RuntimeInitializeOnLoadMethod attribute attached to it. This attribute should also be declared with the BeforeSceneLoad argument, as can be seen in the code block below. This, in my opinion, gives the best balance between running your code before the splash screen's delays, and giving Unity enough time to get itself setup for your game to run.
+```c#
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    private static void Init()
+    {
+        // Your code goes here.
+    }
+```
 
 Alternatively, if you have to have your code run as soon as possible after your game starts running, I would normally recommend putting it in a Static Constructor. However, in the editor, the Constructors were called any time the script was compiled, including after making changes to it and while building the Windows version. For this reason, my recommendation here is a static method with the RuntimeInitializeOnLoadMethod attribute attached and SubsystemRegistration argument declared. Alternatively, you can still use the Static Constructor without the problems it causes in the Editor with the following:
 ```c#
@@ -371,7 +376,7 @@ Keep in mind that all of these methods will block the main thread until they fin
 
 
 ## Testing code
-I am licensing the code within this heading under the [CC0](https://creativecommons.org/share-your-work/public-domain/cc0/), which effectively means that you can do whatever you want with it. 
+I am licensing all code on this wiki page under the [CC0](https://creativecommons.org/share-your-work/public-domain/cc0/), which effectively means that you can do whatever you want with it. 
 
 This test script was used to gather the first set of results for Test 1, to check when each method runs in relation to each other:
 ```c#
