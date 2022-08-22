@@ -1,5 +1,5 @@
 ## The problem
-The BSAs used in Bethesda's games from Oblivion to Skyrim (non SE edition) use the [zlib compression format](https://en.wikipedia.org/wiki/Zlib). Unity does not natively support decompressing this format. As a result, this project needs a library 
+The BSAs used in Bethesda's games from Oblivion to Skyrim (non SE edition) use the [zlib compression format](https://en.wikipedia.org/wiki/Zlib). Unity does not natively support decompressing this format. As a result, this project needs a library that can be used to decompress this format. The decompression must both accurately reproduce the original data, and be as fast as possible.
 
 
 ## Libraries tested
