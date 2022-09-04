@@ -1,7 +1,7 @@
 ## The problem
 The BSAs used in Bethesda's games from Fallout 4 onwards use the [LZ4 compression format](https://en.wikipedia.org/wiki/LZ4_(compression_algorithm)). Unity does not natively support decompressing this format. As a result, this project needs a library that can be used to decompress this format. Even though implementing support for Fallout 4 onwards is not planned to happen for a very long time, it is very easy to add support for their BSAs in the meantime. Additionally, this format would possibly be useful for compressing save games.
 
-The preferred library must both accurately reproduce the original data, and be as fast as possible.
+The preferred library must both accurately reproduce the original data, and be as fast as possible. Since the data in said BSAs are also provided in the form of an [LZ4 Frame](https://github.com/lz4/lz4/blob/dev/doc/lz4_Frame_format.md), any chosen library needs to be able to understand this format.
 
 
 ## Libraries tested
@@ -19,14 +19,16 @@ The test setup involved creating a BSA using Archive.exe from the Skyrim SE Crea
 
 Additionally, I also included some code outside the benchmark that can be switched on and off using the DO_BENCHMARK field, to compare the decompressed texture output by each library against the original.
 
+It should be noted that I was not able to get [the](https://github.com/lz4/lz4/blob/dev/lib/lz4frame.c#L1247) [functions](https://github.com/lz4/lz4/blob/dev/lib/lz4frame.c#L1556) provided by LibLz4 for decompressing frames to work. As a result, I had to write my own C# code for reading the headers and footers associated with a Frame, and attached to the individual LZ4 Blocks, then pass the collected Blocks to the relevant functions used for decompressing them. The ideal solution would be figuring out how to get the Frame decompression functions working.
+
 
 ## Results
 BenckmarkDotNet gave me the following results:
 
 |      Method |     Mean |    Error |   StdDev | Allocated |
 |------------ |---------:|---------:|---------:|----------:|
-|      LibLz4 | 10.08 ms | 0.201 ms | 0.215 ms |      10 B |
-| SharpZipLib | 19.04 ms | 0.198 ms | 0.185 ms |      12 B |
+|      LibLz4 | 16.26 ms | 0.153 ms | 0.136 ms |      5 KB |
+| SharpZipLib | 30.55 ms | 0.287 ms | 0.268 ms |  4,096 KB |
 
 // * Legends *
   Mean      : Arithmetic mean of all measurements
@@ -35,12 +37,11 @@ BenckmarkDotNet gave me the following results:
   Allocated : Allocated memory per single operation (managed only, inclusive, 1KB = 1024B)
   1 ms      : 1 Millisecond (0.001 sec)
 
-
 With the benchmarking code disabled, the binary data output by both libraries was identical to both each other, and the original texture.
 
 
 ## Interpretation of results
-LibDeflate.NET is the obvious winner here, managing to achieve a decompression speed of around 5x faster than SharpZipLib. It also creates a lot less garbage on the memory heap (908 bytes vs. 4MB). That said, BenckmarkDotNet does not measure memory allocations in C land; it can only measure garbage created by the C# wrapper.
+LibLz4 is the obvious winner here, managing to achieve a decompression speed of around 2x faster than SharpZipLib. It also creates a lot less garbage on the memory heap (5KB vs. 4MB). That said, BenckmarkDotNet does not measure memory allocations in C land; it can only measure garbage created by the C# wrapper.
 
 
 ## Conclusions and Recommendations
