@@ -1,80 +1,181 @@
-## The problem
-The usual way of running code in a Unity project is to attach your scripts to a GameObject, then place your code inside either a Start() or Update() method, depending on if you want the code to run once for the lifetime of the GameObject, or once every frame. If you have any GameObjects defined in the scene that Unity loads at startup, any scripts attached to the GameObjects will therefore run from the moment you start the game.
+# The problem
+The usual way of running code in a Unity project depends on whether you are running your code in GameObjects or Systems:
+* For GameObjects, you attach your scripts to a GameObject, then place your code inside either a Start() or Update() method, depending on if you want the code to run once in it's lifetime, or once every frame. If you have any GameObjects defined in the scene that Unity loads at startup, any scripts attached to those GameObjects will run from the moment you start the game.
+* For Systems, you derive your classes from SystemBase. At this point, you then have to add an OnUpdate method which will run at intervals defined by the UpdateGroup your system is part of. By default, systems are in the SimulationSystemGroup, which means OpUpdate will run once per frame (unless [measures are taken that prevent this](https://docs.unity3d.com/Packages/com.unity.entities@1.0/api/Unity.Entities.SystemBase.OnUpdate.html)). 
 
-When you start your game, free versions of Unity show a splash screen before showing the game's content. The main problem I've observed is that this splash screen also blocks all MonoBehaviour methods from running until the splash screen has finished. Using just those methods means that your game code can't do anything in the background while the splash screen is running. 
+When you start your game, free versions of Unity show a splash screen before showing the game's content. The main problem I've observed is that this splash screen also blocks all MonoBehaviour and System methods from running until finished.
 
-It would help a great deal if code could be executed in the background while the splash screen is running. This could be used to, for example, load resources in the background and shorten the time the game takes to start up. Is there a way to run code while the splash screen is running?
+It would help a great deal if code could be executed in the background while the splash screen is running. This could be used to, for example, load resources in the background and shorten the time the game takes to start up. So is there a way to run code while the splash screen is running?
 
 
-## The solution
-The answer is yes. However, this requires using methods that aren't associated with MonoBehaviour. I'm currently aware of two:
+# The solution
+The answer is yes. However, this requires using methods that aren't associated with MonoBehaviour or SystemBase. I'm currently aware of two:
 
-### Constructors
-A feature built into C# is a class Constructor. This is a method that runs when an instance of that class is created, and is generally used to populate fields in the class with any data required before any of the class' methods or properties are accessed. However, any code can technically be executed inside a constructor, including invocations of other methods outside the class. Unity runs the Constructor for any script attached to a GameObject in the scene at startup.
+## Constructors
+A feature built into C# is a class Constructor. This is a method that runs when an instance of that class is created, and is generally used to populate fields with any data required for the class' methods or properties. However, any code can technically be executed inside a constructor, including invocations of other methods outside the class.
 
-### RuntimeInitializeOnLoadMethod Attribute
-Another way of executing methods in Unity is through the [RuntimeInitializeOnLoadMethod Attribute](https://docs.unity3d.com/ScriptReference/RuntimeInitializeOnLoadMethodAttribute.html). This is an Attribute you can add to any static method that takes no arguments and which returns nothing. The engine will then execute these methods. This Attribute has an argument that can optionally be used to define the [RuntimeInitializeLoadType](https://docs.unity3d.com/ScriptReference/RuntimeInitializeLoadType.html), which is used to determine at what point during the engine's startup procedure the method executes. 
+## RuntimeInitializeOnLoadMethod Attribute
+Another way of executing methods in Unity is through the [RuntimeInitializeOnLoadMethod Attribute](https://docs.unity3d.com/ScriptReference/RuntimeInitializeOnLoadMethodAttribute.html). This can be added to any static method that takes no arguments and returns nothing. The engine will then execute these methods once during startup through Reflection. This Attribute has an argument that can optionally be used to define the [RuntimeInitializeLoadType](https://docs.unity3d.com/ScriptReference/RuntimeInitializeLoadType.html), which is used to change the point during the engine's startup procedure that the method executes. 
 
 If the RuntimeInitializeLoadType is left at it's default value, the documentation indicates that the method will be executed after the Awake method. However, if the argument is set to something else, the method will run at different times.
 
 You may find more info about this Attribute [here](https://uninomicon.com/runtimeinitializeonload).
 
 
-## Tests
-I ran four tests. All of them involved a test script attached to a GameObject in a test scene at startup. This setup was required to get some of the methods to run at startup. Otherwise, the Constructors and MonoBehaviour methods don't run.
+# Tests
+I ran four tests. All of them involved the following:
+* A MonoBehaviour test script attached to a GameObject placed in the scene which is loaded at startup. This script has a Static and Instance constructor defined, as well as an Awake, Start, OnEnable and Update method.
+* Three systems with no restraints on when their OnUpdate method can run. One ran in the default SystemGroup, while the other two ran in the FixedStepSimulationSystemGroup and LateSimulationSystemGroup, respectively. Each System has a Static and Instance constructor defined, as well as an OnCreate and OnUpdate method.
+* A Static Class with six methods decorated with the RuntimeInitializeOnLoadMethod Attribute (one for each of the RuntimeInitializeLoadType options available), as well as a Static constructor.
+* Finally, I have one last MonoBehaviour script attached to a GameObject placed in the scene which is loaded at startup. This script contains a static field that creates and starts a StopWatch instance. This is kept separate from the other classes to ensure that any processes which initialise the StopWatch don't affect Constructors in those scripts.
 
-The script was tasked with measuring the amount of time taken to run each method. This was accomplished using the StopWatch class assigned to a static field in the test script that started it's timer as soon as the field was populated. Each test also had the script filled with a number of methods. These were: A static Constructor, a public Constructor, a number of static methods that had the RuntimeInitializeOnLoadMethod Attribute attached with their RuntimeInitializeLoadType arguments set to all of its' possible values, and the normal MonoBehaviour methods.
-
+These script were tasked with measuring the amount of time that had elapsed between the StopWatch being initialised, and the method in question being executed.
 * The first test measured how long after the StopWatch was created the above methods executed.
-* The second test also measured the impact of adding a 3 second Sleep call to each method to measure the impacts of some simulated long running pieces of code on the engine, and if they had an effect on when the other methods executed.
-* The third test involved placing a 3 second Sleep call on only the public Constructor, since this method was observed as the only one that runs in a separate thread (though it is one managed by Unity).
-* The final test involved each of the above methods creating a separate thread that runs a 3 second Sleep call, to test the impact on startup performance that this had versus Test 2.
+* The second test also measured the impact of adding a 1 second Sleep call to each method to measure the impacts of some simulated long running pieces of code on the engine, and if they had an effect on when the other methods executed.
+* The final test involved each of the above methods creating a separate thread that runs a 1 second Sleep call, to test the impact on startup performance that this had versus Test 2.
 
-Each of the above tests were run twice. The first was run in the Unity Editor. The second was run in a copy of the game that was built using the default Windows x64 build settings. All of these tests were done using Unity 2021.3.5
+Each of the above tests were run in both the Player and Editor. The Player version was built using the default Windows x64 settings. The Editor version was run in the Windows Editor with Domain Reloading disabled and enabled. All of these tests were done using Unity 2022.3.9
 
 
-## Results
-### Test 1
+# Results
+## Test 1
 These are the results of running the first script noted in the "**Testing code**" section.
 
-These are the results from running it in the Editor:
-* <TEST_WARN>: EngineManager Static Constructor just ran: 0ms
-* <TEST_WARN>: EngineManager Constructor just started running: 4ms
-* <TEST_WARN>: EngineManager Constructor just started running: 1921ms
-* <TEST_WARN>: SubsystemRegistration just ran: 1928ms
-* <TEST_WARN>: AfterAssembliesLoaded just ran: 1930ms
-* <TEST_WARN>: BeforeSplashScreen just ran: 1930ms
-* <TEST_WARN>: BeforeSceneLoad just ran: 1946ms
-* <TEST_WARN>: Awake just ran: 1946ms
-* <TEST_WARN>: OnEnable just ran: 1946ms
-* <TEST_WARN>: AfterSceneLoad just ran: 2015ms
-* <TEST_WARN>: RuntimeInitializeOnLoadMethodDefault just ran: 2015ms
-* <TEST_WARN>: Start just ran: 2026ms
-* <TEST_WARN>: FixedUpdate just ran for the first time: 2027ms
-* <TEST_WARN>: Update just ran for the first time: 2031ms
-* <TEST_WARN>: LateUpdate just ran for the first time: 2032ms
+### Build results:
+* <TEST_WARN>: RuntimeInitializeOnLoadMethods Static Constructor just ran: 0ms
+* <TEST_WARN>: SubsystemRegistration just ran: 1ms
+* <TEST_WARN>: AfterAssembliesLoaded just ran: 61ms
+* <TEST_WARN>: BeforeSplashScreen just ran: 86ms
+* <TEST_WARN>: MainGoScript Static Constructor just ran: 94ms
+* <TEST_WARN>: MainGoScript Constructor just ran: 95ms
+* <TEST_WARN>: NoDecorationSystem Static Constructor just ran: 2314ms
+* <TEST_WARN>: NoDecorationSystem Constructor just ran: 2314ms
+* <TEST_WARN>: FixedStepSimulationSystemGroup Static Constructor just ran: 2316ms
+* <TEST_WARN>: FixedStepSimulationSystemGroup Constructor just ran: 2316ms
+* <TEST_WARN>: LateSimulationSystemGroup Static Constructor just ran: 2317ms
+* <TEST_WARN>: LateSimulationSystemGroup Constructor just ran: 2317ms
+* <TEST_WARN>: NoDecorationSystem OnCreate just ran: 2327ms
+* <TEST_WARN>: FixedStepSimulationSystemGroup OnCreate just ran: 2347ms
+* <TEST_WARN>: LateSimulationSystemGroup OnCreate just ran: 2348ms
+* <TEST_WARN>: BeforeSceneLoad just ran: 2359ms
+* <TEST_WARN>: Awake just ran: 2359ms
+* <TEST_WARN>: OnEnable just ran: 2359ms
+* <TEST_WARN>: AfterSceneLoad just ran: 2363ms
+* <TEST_WARN>: RuntimeInitializeOnLoadMethodDefault just ran: 2363ms
+* <TEST_WARN>: Start just ran: 2881ms
+* <TEST_WARN>: FixedUpdate just ran: 2882ms
+* <TEST_WARN>: Update just ran: 2885ms
+* <TEST_WARN>: FixedStepSimulationSystemGroup OnUpdate just ran: 2886ms
+* <TEST_WARN>: NoDecorationSystem OnUpdate just ran: 2887ms
+* <TEST_WARN>: LateSimulationSystemGroup OnUpdate just ran: 2890ms
+* <TEST_WARN>: LateUpdate just ran: 2890ms
+
+Additionally, these two messages were printed in the Editor's console while building the player:
+* <TEST_WARN>: MainGoScript Constructor just ran: 427135ms
+* <TEST_WARN>: MainGoScript Constructor just ran: 433050ms
 
 
-These are the results of the built version:
-* <TEST_WARN>: EngineManager Static Constructor just ran: 0ms
-* <TEST_WARN>: SubsystemRegistration just ran: 2ms
-* <TEST_WARN>: AfterAssembliesLoaded just ran: 6ms
-* <TEST_WARN>: BeforeSplashScreen just ran: 109ms
-* <TEST_WARN>: EngineManager Constructor just started running: 115ms
-* <TEST_WARN>: BeforeSceneLoad just ran: 2161ms
-* <TEST_WARN>: Awake just ran: 2161ms
-* <TEST_WARN>: OnEnable just ran: 2161ms
-* <TEST_WARN>: AfterSceneLoad just ran: 2166ms
-* <TEST_WARN>: RuntimeInitializeOnLoadMethodDefault just ran: 2166ms
-* <TEST_WARN>: Start just ran: 2684ms
-* <TEST_WARN>: FixedUpdate just ran for the first time: 2686ms
-* <TEST_WARN>: Update just ran for the first time: 2694ms
-* <TEST_WARN>: LateUpdate just ran for the first time: 2695ms
+### Editor results with Domain Reloading enabled:
+* <TEST_WARN>: MainGoScript Static Constructor just ran: 0ms
+* <TEST_WARN>: MainGoScript Constructor just ran: 3ms
+* <TEST_WARN>: MainGoScript Constructor just ran: 1451ms
+* <TEST_WARN>: RuntimeInitializeOnLoadMethods Static Constructor just ran: 1456ms
+* <TEST_WARN>: SubsystemRegistration just ran: 1456ms
+* <TEST_WARN>: AfterAssembliesLoaded just ran: 1456ms
+* <TEST_WARN>: BeforeSplashScreen just ran: 1456ms
+* <TEST_WARN>: NoDecorationSystem Static Constructor just ran: 1565ms
+* <TEST_WARN>: NoDecorationSystem Constructor just ran: 1565ms
+* <TEST_WARN>: FixedStepSimulationSystemGroup Static Constructor just ran: 1569ms
+* <TEST_WARN>: FixedStepSimulationSystemGroup Constructor just ran: 1569ms
+* <TEST_WARN>: LateSimulationSystemGroup Static Constructor just ran: 1569ms
+* <TEST_WARN>: LateSimulationSystemGroup Constructor just ran: 1569ms
+* <TEST_WARN>: NoDecorationSystem OnCreate just ran: 1604ms
+* <TEST_WARN>: FixedStepSimulationSystemGroup OnCreate just ran: 1625ms
+* <TEST_WARN>: LateSimulationSystemGroup OnCreate just ran: 1627ms
+* <TEST_WARN>: BeforeSceneLoad just ran: 1641ms
+* <TEST_WARN>: Awake just ran: 1641ms
+* <TEST_WARN>: OnEnable just ran: 1641ms
+* <TEST_WARN>: AfterSceneLoad just ran: 1815ms
+* <TEST_WARN>: RuntimeInitializeOnLoadMethodDefault just ran: 1816ms
+* <TEST_WARN>: Start just ran: 1842ms
+* <TEST_WARN>: FixedUpdate just ran: 1842ms
+* <TEST_WARN>: Update just ran: 1845ms
+* <TEST_WARN>: FixedStepSimulationSystemGroup OnUpdate just ran: 1847ms
+* <TEST_WARN>: NoDecorationSystem OnUpdate just ran: 1848ms
+* <TEST_WARN>: LateSimulationSystemGroup OnUpdate just ran: 1852ms
+* <TEST_WARN>: LateUpdate just ran: 1852ms
+* <TEST_WARN>: MainGoScript Constructor just ran: 8949ms
+
+All of these log messages except the last were printed after entering Play Mode. The last MainGoScript Constructor message was printed after exiting Play Mode.
 
 
-One oddity is that the Editor runs the non-static Constructor two times when you enter Play Mode. This Constructor also runs twice any time the Editor recompiles your script. This behaviour does not happen for the built version of the game.
+### Editor results with Domain Reloading disabled:
+With Domain Reloading disabled, things changed somewhat.
 
-Another observed oddity is that the Editor also runs the non-static Constructor while building the Windows version of the game.
+These two messages were printed in the console after starting the Editor:
+* <TEST_WARN>: MainGoScript Static Constructor just ran: 0ms
+* <TEST_WARN>: MainGoScript Constructor just ran: 1ms
+
+These are the results for the first time entering Play Mode after launching the Editor or disabling Domain Reloading:
+* <TEST_WARN>: MainGoScript Constructor just ran: 103120ms
+* <TEST_WARN>: RuntimeInitializeOnLoadMethods Static Constructor just ran: 103122ms
+* <TEST_WARN>: SubsystemRegistration just ran: 103122ms
+* <TEST_WARN>: AfterAssembliesLoaded just ran: 103122ms
+* <TEST_WARN>: BeforeSplashScreen just ran: 103122ms
+* <TEST_WARN>: NoDecorationSystem Static Constructor just ran: 103233ms
+* <TEST_WARN>: NoDecorationSystem Constructor just ran: 103233ms
+* <TEST_WARN>: FixedStepSimulationSystemGroup Static Constructor just ran: 103237ms
+* <TEST_WARN>: FixedStepSimulationSystemGroup Constructor just ran: 103237ms
+* <TEST_WARN>: LateSimulationSystemGroup Static Constructor just ran: 103238ms
+* <TEST_WARN>: LateSimulationSystemGroup Constructor just ran: 103238ms
+* <TEST_WARN>: NoDecorationSystem OnCreate just ran: 103268ms
+* <TEST_WARN>: FixedStepSimulationSystemGroup OnCreate just ran: 103294ms
+* <TEST_WARN>: LateSimulationSystemGroup OnCreate just ran: 103295ms
+* <TEST_WARN>: BeforeSceneLoad just ran: 103305ms
+* <TEST_WARN>: Awake just ran: 103305ms
+* <TEST_WARN>: OnEnable just ran: 103305ms
+* <TEST_WARN>: AfterSceneLoad just ran: 103476ms
+* <TEST_WARN>: RuntimeInitializeOnLoadMethodDefault just ran: 103477ms
+* <TEST_WARN>: Start just ran: 103498ms
+* <TEST_WARN>: FixedUpdate just ran: 103498ms
+* <TEST_WARN>: Update just ran: 103500ms
+* <TEST_WARN>: FixedStepSimulationSystemGroup OnUpdate just ran: 103502ms
+* <TEST_WARN>: NoDecorationSystem OnUpdate just ran: 103503ms
+* <TEST_WARN>: LateSimulationSystemGroup OnUpdate just ran: 103507ms
+* <TEST_WARN>: LateUpdate just ran: 103507ms
+* <TEST_WARN>: MainGoScript Constructor just ran: 120311ms
+
+All of these log messages except the last were printed after entering Play Mode. The last MainGoScript Constructor message was printed after exiting Play Mode.
+
+
+Subsequent Play Mode runs without restarting the Editor gave results similar to the following:
+* <TEST_WARN>: MainGoScript Constructor just ran: 245690ms
+* <TEST_WARN>: SubsystemRegistration just ran: 245691ms
+* <TEST_WARN>: AfterAssembliesLoaded just ran: 245691ms
+* <TEST_WARN>: BeforeSplashScreen just ran: 245691ms
+* <TEST_WARN>: NoDecorationSystem Constructor just ran: 245692ms
+* <TEST_WARN>: FixedStepSimulationSystemGroup Constructor just ran: 245693ms
+* <TEST_WARN>: LateSimulationSystemGroup Constructor just ran: 245693ms
+* <TEST_WARN>: NoDecorationSystem OnCreate just ran: 245694ms
+* <TEST_WARN>: FixedStepSimulationSystemGroup OnCreate just ran: 245697ms
+* <TEST_WARN>: LateSimulationSystemGroup OnCreate just ran: 245697ms
+* <TEST_WARN>: BeforeSceneLoad just ran: 245697ms
+* <TEST_WARN>: Awake just ran: 245697ms
+* <TEST_WARN>: OnEnable just ran: 245697ms
+* <TEST_WARN>: AfterSceneLoad just ran: 245869ms
+* <TEST_WARN>: RuntimeInitializeOnLoadMethodDefault just ran: 245869ms
+* <TEST_WARN>: Start just ran: 245870ms
+* <TEST_WARN>: FixedUpdate just ran: 245870ms
+* <TEST_WARN>: Update just ran: 245870ms
+* <TEST_WARN>: FixedStepSimulationSystemGroup OnUpdate just ran: 245870ms
+* <TEST_WARN>: NoDecorationSystem OnUpdate just ran: 245870ms
+* <TEST_WARN>: LateSimulationSystemGroup OnUpdate just ran: 245871ms
+* <TEST_WARN>: LateUpdate just ran: 245871ms
+* <TEST_WARN>: MainGoScript Constructor just ran: 258847ms
+
+Keep in mind that these results are normal for these scripts with Domain Reloading disabled. The Editor is not taking half-a-dozen or hundreds of seconds to enter Play Mode. It happens pretty much instantly on my PC (and definitely faster than with Domain Reloading enabled).
+
+These large times are because the StopWatch instance is being stored in a Static field, which [is not reset when Play Mode is entered](https://docs.unity3d.com/Manual/DomainReloading.html). ---- MOVE THIS TO CONCLUSIONS SECTION ----
 
 
 ### Test 2
@@ -380,79 +481,42 @@ I am licensing all code on this wiki page under the [CC0](https://creativecommon
 
 This test script was used to gather the first set of results for Test 1, to check when each method runs in relation to each other:
 ```c#
-public class EngineManager : MonoBehaviour
+public class MainGoScript : MonoBehaviour
 {
     private bool _updateRun;
     private bool _fixedUpdateRun;
     private bool _lateUpdateRun;
-    private static readonly Stopwatch Stopwatch = Stopwatch.StartNew();
 
-    public EngineManager()
+    public MainGoScript()
     {
-        Debug.LogWarning($"<TEST_WARN>: EngineManager Constructor just started running: {Stopwatch.ElapsedMilliseconds.ToString()}ms");
+        Debug.LogWarning($"<TEST_WARN>: MainGoScript Constructor just started running: {StopwatchContainerScript.Stopwatch.ElapsedMilliseconds.ToString()}ms");
     }
     
-    static EngineManager()
+    static MainGoScript()
     {
-        Debug.LogWarning($"<TEST_WARN>: EngineManager Static Constructor just ran: {Stopwatch.ElapsedMilliseconds.ToString()}ms");
+        Debug.LogWarning($"<TEST_WARN>: MainGoScript Static Constructor just ran: {StopwatchContainerScript.Stopwatch.ElapsedMilliseconds.ToString()}ms");
     }
     
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    private static void SubSystemRegistration()
-    {
-        Debug.LogWarning($"<TEST_WARN>: SubsystemRegistration just ran: {Stopwatch.ElapsedMilliseconds.ToString()}ms");
-    }
-    
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterAssembliesLoaded)]
-    private static void AfterAssembliesLoaded()
-    {
-        Debug.LogWarning($"<TEST_WARN>: AfterAssembliesLoaded just ran: {Stopwatch.ElapsedMilliseconds.ToString()}ms");
-    }
-    
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSplashScreen)]
-    private static void BeforeSplashScreen()
-    {
-        Debug.LogWarning($"<TEST_WARN>: BeforeSplashScreen just ran: {Stopwatch.ElapsedMilliseconds.ToString()}ms");
-    }
-    
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
-    private static void BeforeSceneLoad()
-    {
-        Debug.LogWarning($"<TEST_WARN>: BeforeSceneLoad just ran: {Stopwatch.ElapsedMilliseconds.ToString()}ms");
-    }
-    
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-    private static void AfterSceneLoad()
-    {
-        Debug.LogWarning($"<TEST_WARN>: AfterSceneLoad just ran: {Stopwatch.ElapsedMilliseconds.ToString()}ms");
-    }
-    
-    [RuntimeInitializeOnLoadMethod]
-    private static void RuntimeInitializeOnLoadMethodDefault()
-    {
-        Debug.LogWarning($"<TEST_WARN>: RuntimeInitializeOnLoadMethodDefault just ran: {Stopwatch.ElapsedMilliseconds.ToString()}ms");
-    }
-
     private void Awake()
     {
-        Debug.LogWarning($"<TEST_WARN>: Awake just ran: {Stopwatch.ElapsedMilliseconds.ToString()}ms");
+        Debug.LogWarning($"<TEST_WARN>: Awake just ran: {StopwatchContainerScript.Stopwatch.ElapsedMilliseconds.ToString()}ms");
     }
 
     private void Start()
     {
-        Debug.LogWarning($"<TEST_WARN>: Start just ran: {Stopwatch.ElapsedMilliseconds.ToString()}ms");
+        Debug.LogWarning($"<TEST_WARN>: Start just ran: {StopwatchContainerScript.Stopwatch.ElapsedMilliseconds.ToString()}ms");
     }
 
     private void OnEnable()
     {
-        Debug.LogWarning($"<TEST_WARN>: OnEnable just ran: {Stopwatch.ElapsedMilliseconds.ToString()}ms");
+        Debug.LogWarning($"<TEST_WARN>: OnEnable just ran: {StopwatchContainerScript.Stopwatch.ElapsedMilliseconds.ToString()}ms");
     }
 
     private void Update()
     {
         if (!_updateRun)
         {
-            Debug.LogWarning($"<TEST_WARN>: Update just ran for the first time: {Stopwatch.ElapsedMilliseconds.ToString()}ms");
+            Debug.LogWarning($"<TEST_WARN>: Update just ran for the first time: {StopwatchContainerScript.Stopwatch.ElapsedMilliseconds.ToString()}ms");
             _updateRun = true;
         }
     }
@@ -461,7 +525,7 @@ public class EngineManager : MonoBehaviour
     {
         if (!_fixedUpdateRun)
         {
-            Debug.LogWarning($"<TEST_WARN>: FixedUpdate just ran for the first time: {Stopwatch.ElapsedMilliseconds.ToString()}ms");
+            Debug.LogWarning($"<TEST_WARN>: FixedUpdate just ran for the first time: {StopwatchContainerScript.Stopwatch.ElapsedMilliseconds.ToString()}ms");
             _fixedUpdateRun = true;
         }
     }
@@ -470,10 +534,145 @@ public class EngineManager : MonoBehaviour
     {
         if (!_lateUpdateRun)
         {
-            Debug.LogWarning($"<TEST_WARN>: LateUpdate just ran for the first time: {Stopwatch.ElapsedMilliseconds.ToString()}ms");
+            Debug.LogWarning($"<TEST_WARN>: LateUpdate just ran for the first time: {StopwatchContainerScript.Stopwatch.ElapsedMilliseconds.ToString()}ms");
             _lateUpdateRun = true;
         }
     }
+}
+
+public partial class NoDecorationSystem : SystemBase
+{
+    private bool _updateRun;
+    
+    public NoDecorationSystem()
+    {
+        Debug.LogWarning($"<TEST_WARN>: NoDecorationSystem Constructor just started running: {StopwatchContainerScript.Stopwatch.ElapsedMilliseconds.ToString()}ms");
+    }
+    
+    static NoDecorationSystem()
+    {
+        Debug.LogWarning($"<TEST_WARN>: NoDecorationSystem Static Constructor just ran: {StopwatchContainerScript.Stopwatch.ElapsedMilliseconds.ToString()}ms");
+    }
+    
+    protected override void OnCreate()
+    {
+        Debug.LogWarning($"<TEST_WARN>: NoDecorationSystem OnCreate just ran: {StopwatchContainerScript.Stopwatch.ElapsedMilliseconds.ToString()}ms");
+    }
+    
+    protected override void OnUpdate()
+    {
+        if (!_updateRun)
+            return;
+        
+        Debug.LogWarning($"<TEST_WARN>: NoDecorationSystem OnUpdate just ran: {StopwatchContainerScript.Stopwatch.ElapsedMilliseconds.ToString()}ms");
+    }
+}
+
+[UpdateInGroup(typeof(FixedStepSimulationSystemGroup))]
+public partial class FixedStepSimulationSystemGroupSystem : SystemBase
+{
+    private bool _updateRun;
+
+    public FixedStepSimulationSystemGroupSystem()
+    {
+        Debug.LogWarning($"<TEST_WARN>: FixedStepSimulationSystemGroup Constructor just started running: {StopwatchContainerScript.Stopwatch.ElapsedMilliseconds.ToString()}ms");
+    }
+    
+    static FixedStepSimulationSystemGroupSystem()
+    {
+        Debug.LogWarning($"<TEST_WARN>: FixedStepSimulationSystemGroup Static Constructor just ran: {StopwatchContainerScript.Stopwatch.ElapsedMilliseconds.ToString()}ms");
+    }
+    
+    protected override void OnCreate()
+    {
+        Debug.LogWarning($"<TEST_WARN>: FixedStepSimulationSystemGroup OnCreate just ran: {StopwatchContainerScript.Stopwatch.ElapsedMilliseconds.ToString()}ms");
+    }
+    
+    protected override void OnUpdate()
+    {
+        if (!_updateRun)
+            return;
+        
+        Debug.LogWarning($"<TEST_WARN>: FixedStepSimulationSystemGroup OnUpdate just ran: {StopwatchContainerScript.Stopwatch.ElapsedMilliseconds.ToString()}ms");
+    }
+}
+
+[UpdateInGroup(typeof(LateSimulationSystemGroup))]
+public partial class LateSimulationSystemGroupSystem : SystemBase
+{
+    private bool _updateRun;
+
+    public LateSimulationSystemGroupSystem()
+    {
+        Debug.LogWarning($"<TEST_WARN>: LateSimulationSystemGroup Constructor just started running: {StopwatchContainerScript.Stopwatch.ElapsedMilliseconds.ToString()}ms");
+    }
+    
+    static LateSimulationSystemGroupSystem()
+    {
+        Debug.LogWarning($"<TEST_WARN>: LateSimulationSystemGroup Static Constructor just ran: {StopwatchContainerScript.Stopwatch.ElapsedMilliseconds.ToString()}ms");
+    }
+    
+    protected override void OnCreate()
+    {
+        Debug.LogWarning($"<TEST_WARN>: LateSimulationSystemGroup OnCreate just ran: {StopwatchContainerScript.Stopwatch.ElapsedMilliseconds.ToString()}ms");
+    }
+    
+    protected override void OnUpdate()
+    {
+        if (!_updateRun)
+            return;
+        
+        Debug.LogWarning($"<TEST_WARN>: LateSimulationSystemGroup OnUpdate just ran: {StopwatchContainerScript.Stopwatch.ElapsedMilliseconds.ToString()}ms");
+    }
+}
+
+public static class RuntimeInitializeOnLoadMethods
+{
+	static RuntimeInitializeOnLoadMethods()
+	{
+		Debug.LogWarning($"<TEST_WARN>: RuntimeInitializeOnLoadMethods Static Constructor just ran: {StopwatchContainerScript.Stopwatch.ElapsedMilliseconds.ToString()}ms");
+	}
+    
+	[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+	private static void SubSystemRegistration()
+	{
+		Debug.LogWarning($"<TEST_WARN>: SubsystemRegistration just ran: {StopwatchContainerScript.Stopwatch.ElapsedMilliseconds.ToString()}ms");
+	}
+    
+	[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterAssembliesLoaded)]
+	private static void AfterAssembliesLoaded()
+	{
+		Debug.LogWarning($"<TEST_WARN>: AfterAssembliesLoaded just ran: {StopwatchContainerScript.Stopwatch.ElapsedMilliseconds.ToString()}ms");
+	}
+    
+	[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSplashScreen)]
+	private static void BeforeSplashScreen()
+	{
+		Debug.LogWarning($"<TEST_WARN>: BeforeSplashScreen just ran: {StopwatchContainerScript.Stopwatch.ElapsedMilliseconds.ToString()}ms");
+	}
+    
+	[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+	private static void BeforeSceneLoad()
+	{
+		Debug.LogWarning($"<TEST_WARN>: BeforeSceneLoad just ran: {StopwatchContainerScript.Stopwatch.ElapsedMilliseconds.ToString()}ms");
+	}
+    
+	[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+	private static void AfterSceneLoad()
+	{
+		Debug.LogWarning($"<TEST_WARN>: AfterSceneLoad just ran: {StopwatchContainerScript.Stopwatch.ElapsedMilliseconds.ToString()}ms");
+	}
+    
+	[RuntimeInitializeOnLoadMethod]
+	private static void RuntimeInitializeOnLoadMethodDefault()
+	{
+		Debug.LogWarning($"<TEST_WARN>: RuntimeInitializeOnLoadMethodDefault just ran: {StopwatchContainerScript.Stopwatch.ElapsedMilliseconds.ToString()}ms");
+	}
+}
+
+public class StopwatchContainerScript : MonoBehaviour
+{
+    public static readonly Stopwatch Stopwatch = Stopwatch.StartNew();
 }
 ```
 
