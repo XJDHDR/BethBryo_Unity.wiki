@@ -476,10 +476,10 @@ or this:
 Keep in mind that all of these methods will block the main thread until they finish. Because of this, if your code takes more around 200 milliseconds to run, it is best to have your chosen method create a thread that will be used to execute your early running code. This will prevent the main thread from being blocked, but will also mean that you won't have access to much of Unity's API.
 
 
-## Testing code
+# Testing code
 I am licensing all code on this wiki page under the [CC0](https://creativecommons.org/share-your-work/public-domain/cc0/), which effectively means that you can do whatever you want with it. 
 
-This test script was used to gather the first set of results for Test 1, to check when each method runs in relation to each other:
+## Test 1 scripts
 ```c#
 public class MainGoScript : MonoBehaviour
 {
@@ -489,34 +489,34 @@ public class MainGoScript : MonoBehaviour
 
     public MainGoScript()
     {
-        Debug.LogWarning($"<TEST_WARN>: MainGoScript Constructor just started running: {StopwatchContainerScript.Stopwatch.ElapsedMilliseconds.ToString()}ms");
+        UtilsScript.PrintFormattedMsgToConsole("MainGoScript Constructor");
     }
     
     static MainGoScript()
     {
-        Debug.LogWarning($"<TEST_WARN>: MainGoScript Static Constructor just ran: {StopwatchContainerScript.Stopwatch.ElapsedMilliseconds.ToString()}ms");
+        UtilsScript.PrintFormattedMsgToConsole("MainGoScript Static Constructor");
     }
     
     private void Awake()
     {
-        Debug.LogWarning($"<TEST_WARN>: Awake just ran: {StopwatchContainerScript.Stopwatch.ElapsedMilliseconds.ToString()}ms");
+        UtilsScript.PrintFormattedMsgToConsole("Awake");
     }
 
     private void Start()
     {
-        Debug.LogWarning($"<TEST_WARN>: Start just ran: {StopwatchContainerScript.Stopwatch.ElapsedMilliseconds.ToString()}ms");
+        UtilsScript.PrintFormattedMsgToConsole("Start");
     }
 
     private void OnEnable()
     {
-        Debug.LogWarning($"<TEST_WARN>: OnEnable just ran: {StopwatchContainerScript.Stopwatch.ElapsedMilliseconds.ToString()}ms");
+        UtilsScript.PrintFormattedMsgToConsole("OnEnable");
     }
 
     private void Update()
     {
         if (!_updateRun)
         {
-            Debug.LogWarning($"<TEST_WARN>: Update just ran for the first time: {StopwatchContainerScript.Stopwatch.ElapsedMilliseconds.ToString()}ms");
+            UtilsScript.PrintFormattedMsgToConsole("Update");
             _updateRun = true;
         }
     }
@@ -525,7 +525,7 @@ public class MainGoScript : MonoBehaviour
     {
         if (!_fixedUpdateRun)
         {
-            Debug.LogWarning($"<TEST_WARN>: FixedUpdate just ran for the first time: {StopwatchContainerScript.Stopwatch.ElapsedMilliseconds.ToString()}ms");
+            UtilsScript.PrintFormattedMsgToConsole("FixedUpdate");
             _fixedUpdateRun = true;
         }
     }
@@ -534,37 +534,39 @@ public class MainGoScript : MonoBehaviour
     {
         if (!_lateUpdateRun)
         {
-            Debug.LogWarning($"<TEST_WARN>: LateUpdate just ran for the first time: {StopwatchContainerScript.Stopwatch.ElapsedMilliseconds.ToString()}ms");
+            UtilsScript.PrintFormattedMsgToConsole("LateUpdate");
             _lateUpdateRun = true;
         }
     }
 }
 
+//[UpdateInGroup(typeof(SimulationSystemGroup))]    // Systems run in the SimulationSystemGroup by default, from what I've read.
 public partial class NoDecorationSystem : SystemBase
 {
     private bool _updateRun;
     
     public NoDecorationSystem()
     {
-        Debug.LogWarning($"<TEST_WARN>: NoDecorationSystem Constructor just started running: {StopwatchContainerScript.Stopwatch.ElapsedMilliseconds.ToString()}ms");
+        UtilsScript.PrintFormattedMsgToConsole("NoDecorationSystem Constructor");
     }
     
     static NoDecorationSystem()
     {
-        Debug.LogWarning($"<TEST_WARN>: NoDecorationSystem Static Constructor just ran: {StopwatchContainerScript.Stopwatch.ElapsedMilliseconds.ToString()}ms");
+        UtilsScript.PrintFormattedMsgToConsole("NoDecorationSystem Static Constructor");
     }
     
     protected override void OnCreate()
     {
-        Debug.LogWarning($"<TEST_WARN>: NoDecorationSystem OnCreate just ran: {StopwatchContainerScript.Stopwatch.ElapsedMilliseconds.ToString()}ms");
+        UtilsScript.PrintFormattedMsgToConsole("NoDecorationSystem OnCreate");
     }
     
     protected override void OnUpdate()
     {
-        if (!_updateRun)
+        if (_updateRun)
             return;
         
-        Debug.LogWarning($"<TEST_WARN>: NoDecorationSystem OnUpdate just ran: {StopwatchContainerScript.Stopwatch.ElapsedMilliseconds.ToString()}ms");
+        UtilsScript.PrintFormattedMsgToConsole("NoDecorationSystem OnUpdate");
+        _updateRun = true;
     }
 }
 
@@ -575,25 +577,26 @@ public partial class FixedStepSimulationSystemGroupSystem : SystemBase
 
     public FixedStepSimulationSystemGroupSystem()
     {
-        Debug.LogWarning($"<TEST_WARN>: FixedStepSimulationSystemGroup Constructor just started running: {StopwatchContainerScript.Stopwatch.ElapsedMilliseconds.ToString()}ms");
+        UtilsScript.PrintFormattedMsgToConsole("FixedStepSimulationSystemGroup Constructor");
     }
     
     static FixedStepSimulationSystemGroupSystem()
     {
-        Debug.LogWarning($"<TEST_WARN>: FixedStepSimulationSystemGroup Static Constructor just ran: {StopwatchContainerScript.Stopwatch.ElapsedMilliseconds.ToString()}ms");
+        UtilsScript.PrintFormattedMsgToConsole("FixedStepSimulationSystemGroup Static Constructor");
     }
     
     protected override void OnCreate()
     {
-        Debug.LogWarning($"<TEST_WARN>: FixedStepSimulationSystemGroup OnCreate just ran: {StopwatchContainerScript.Stopwatch.ElapsedMilliseconds.ToString()}ms");
+        UtilsScript.PrintFormattedMsgToConsole("FixedStepSimulationSystemGroup OnCreate");
     }
     
     protected override void OnUpdate()
     {
-        if (!_updateRun)
+        if (_updateRun)
             return;
         
-        Debug.LogWarning($"<TEST_WARN>: FixedStepSimulationSystemGroup OnUpdate just ran: {StopwatchContainerScript.Stopwatch.ElapsedMilliseconds.ToString()}ms");
+        UtilsScript.PrintFormattedMsgToConsole("FixedStepSimulationSystemGroup OnUpdate");
+        _updateRun = true;
     }
 }
 
@@ -604,25 +607,26 @@ public partial class LateSimulationSystemGroupSystem : SystemBase
 
     public LateSimulationSystemGroupSystem()
     {
-        Debug.LogWarning($"<TEST_WARN>: LateSimulationSystemGroup Constructor just started running: {StopwatchContainerScript.Stopwatch.ElapsedMilliseconds.ToString()}ms");
+        UtilsScript.PrintFormattedMsgToConsole("LateSimulationSystemGroup Constructor");
     }
     
     static LateSimulationSystemGroupSystem()
     {
-        Debug.LogWarning($"<TEST_WARN>: LateSimulationSystemGroup Static Constructor just ran: {StopwatchContainerScript.Stopwatch.ElapsedMilliseconds.ToString()}ms");
+        UtilsScript.PrintFormattedMsgToConsole("LateSimulationSystemGroup Static Constructor");
     }
     
     protected override void OnCreate()
     {
-        Debug.LogWarning($"<TEST_WARN>: LateSimulationSystemGroup OnCreate just ran: {StopwatchContainerScript.Stopwatch.ElapsedMilliseconds.ToString()}ms");
+        UtilsScript.PrintFormattedMsgToConsole("LateSimulationSystemGroup OnCreate");
     }
     
     protected override void OnUpdate()
     {
-        if (!_updateRun)
+        if (_updateRun)
             return;
         
-        Debug.LogWarning($"<TEST_WARN>: LateSimulationSystemGroup OnUpdate just ran: {StopwatchContainerScript.Stopwatch.ElapsedMilliseconds.ToString()}ms");
+        UtilsScript.PrintFormattedMsgToConsole("LateSimulationSystemGroup OnUpdate");
+        _updateRun = true;
     }
 }
 
@@ -630,53 +634,58 @@ public static class RuntimeInitializeOnLoadMethods
 {
 	static RuntimeInitializeOnLoadMethods()
 	{
-		Debug.LogWarning($"<TEST_WARN>: RuntimeInitializeOnLoadMethods Static Constructor just ran: {StopwatchContainerScript.Stopwatch.ElapsedMilliseconds.ToString()}ms");
+		UtilsScript.PrintFormattedMsgToConsole("RuntimeInitializeOnLoadMethods Static Constructor");
 	}
     
 	[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
 	private static void SubSystemRegistration()
 	{
-		Debug.LogWarning($"<TEST_WARN>: SubsystemRegistration just ran: {StopwatchContainerScript.Stopwatch.ElapsedMilliseconds.ToString()}ms");
+		UtilsScript.PrintFormattedMsgToConsole("SubsystemRegistration");
 	}
     
 	[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterAssembliesLoaded)]
 	private static void AfterAssembliesLoaded()
 	{
-		Debug.LogWarning($"<TEST_WARN>: AfterAssembliesLoaded just ran: {StopwatchContainerScript.Stopwatch.ElapsedMilliseconds.ToString()}ms");
+		UtilsScript.PrintFormattedMsgToConsole("AfterAssembliesLoaded");
 	}
     
 	[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSplashScreen)]
 	private static void BeforeSplashScreen()
 	{
-		Debug.LogWarning($"<TEST_WARN>: BeforeSplashScreen just ran: {StopwatchContainerScript.Stopwatch.ElapsedMilliseconds.ToString()}ms");
+		UtilsScript.PrintFormattedMsgToConsole("BeforeSplashScreen");
 	}
     
 	[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
 	private static void BeforeSceneLoad()
 	{
-		Debug.LogWarning($"<TEST_WARN>: BeforeSceneLoad just ran: {StopwatchContainerScript.Stopwatch.ElapsedMilliseconds.ToString()}ms");
+		UtilsScript.PrintFormattedMsgToConsole("BeforeSceneLoad");
 	}
     
 	[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
 	private static void AfterSceneLoad()
 	{
-		Debug.LogWarning($"<TEST_WARN>: AfterSceneLoad just ran: {StopwatchContainerScript.Stopwatch.ElapsedMilliseconds.ToString()}ms");
+		UtilsScript.PrintFormattedMsgToConsole("AfterSceneLoad");
 	}
     
 	[RuntimeInitializeOnLoadMethod]
 	private static void RuntimeInitializeOnLoadMethodDefault()
 	{
-		Debug.LogWarning($"<TEST_WARN>: RuntimeInitializeOnLoadMethodDefault just ran: {StopwatchContainerScript.Stopwatch.ElapsedMilliseconds.ToString()}ms");
+		UtilsScript.PrintFormattedMsgToConsole("RuntimeInitializeOnLoadMethodDefault");
 	}
 }
 
-public class StopwatchContainerScript : MonoBehaviour
+public class UtilsScript : MonoBehaviour
 {
     public static readonly Stopwatch Stopwatch = Stopwatch.StartNew();
+
+    public static void PrintFormattedMsgToConsole(string methodIdentifier)
+    {
+        Debug.LogWarning($"<TEST_WARN>: {methodIdentifier} just ran: {Stopwatch.ElapsedMilliseconds.ToString()}ms");
+    }
 }
 ```
 
-This test script was used to gather the second set of results for Test 2, to check whether a startup method that takes a long time to run blocks other methods from running, as well as identify which threads are being used to run them:
+## Test 2 scripts
 ```c#
 public class EngineManager : MonoBehaviour
 {
