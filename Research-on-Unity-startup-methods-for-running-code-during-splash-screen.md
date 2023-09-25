@@ -423,50 +423,338 @@ Ending with this after exiting Play Mode:
 * <TEST_WARN>: MainGoScript Constructor just started running: 431266ms , Thread info: Name: , ID: 52, Priority: Normal, IsBackground: False
 * <TEST_WARN>: MainGoScript Constructor just finished running: 432767ms
 
-Same as the Editor with Domain Reloading, it took a significantly long time to enter Play mode, and around 1 second longer to exit. However, a progress bar didn't appear this time.
+Same as with Domain Reloading enabled, it took a significantly long time to enter Play mode, and around 1 second longer to exit. However, a progress bar didn't appear this time.
 
 
 ### Test 3
-These are the results of running the second script with the test 3 modification noted in the "**Testing code**" section.
+These are the results of running the third script noted in the "**Testing code**" section.
 
-These are the results from running it in the Editor:
-* <TEST_WARN>: EngineManager Static Constructor just ran: 0ms
-* <TEST_WARN>: EngineManager Constructor just ran in main thread: 4ms
-* <TEST_WARN>: EngineManager Constructor just started running in a separate thread: 1858ms , Thread info: ID: 127
-* <TEST_WARN>: EngineManager Constructor just finished running in a separate thread: 4860ms
-* <TEST_WARN>: SubsystemRegistration just ran: 4865ms
-* <TEST_WARN>: AfterAssembliesLoaded just ran: 4867ms
-* <TEST_WARN>: BeforeSplashScreen just ran: 4867ms
-* <TEST_WARN>: BeforeSceneLoad just ran: 4883ms
-* <TEST_WARN>: Awake just ran: 4884ms
-* <TEST_WARN>: OnEnable just ran: 4884ms
-* <TEST_WARN>: AfterSceneLoad just ran: 4966ms
-* <TEST_WARN>: RuntimeInitializeOnLoadMethodDefault just ran: 4967ms
-* <TEST_WARN>: Start just ran: 5010ms
-* <TEST_WARN>: FixedUpdate just ran for the first time: 5011ms
-* <TEST_WARN>: Update just ran for the first time: 5016ms
-* <TEST_WARN>: LateUpdate just ran for the first time: 5017ms
+### Build results:
+* <TEST_WARN>: RuntimeInitializeOnLoadMethods Static Constructor just ran: 0ms
+* <TEST_WARN>: SubsystemRegistration just ran: 2ms
+* <TEST_WARN>: SubsystemRegistration just started running in background: 5ms , Thread info: Name: Thread Pool Worker, ID: 5, Priority: Normal, IsBackground: True
+* <TEST_WARN>: RuntimeInitializeOnLoadMethods Static Constructor just started running in background: 5ms , Thread info: Name: Thread Pool Worker, ID: 4, Priority: Normal, IsBackground: True
+* <TEST_WARN>: AfterAssembliesLoaded just ran: 56ms
+* <TEST_WARN>: AfterAssembliesLoaded just started running in background: 56ms , Thread info: Name: Thread Pool Worker, ID: 7, Priority: Normal, IsBackground: True
+* <TEST_WARN>: BeforeSplashScreen just ran: 76ms
+* <TEST_WARN>: BeforeSplashScreen just started running in background: 77ms , Thread info: Name: Thread Pool Worker, ID: 6, Priority: Normal, IsBackground: True
+* <TEST_WARN>: MainGoScript Static Constructor just ran: 82ms
+* <TEST_WARN>: MainGoScript Static Constructor just started running in background: 82ms , Thread info: Name: Thread Pool Worker, ID: 9, Priority: Normal, IsBackground: True
+* <TEST_WARN>: MainGoScript Constructor just ran: 82ms
+* <TEST_WARN>: MainGoScript Constructor just started running in background: 82ms , Thread info: Name: Thread Pool Worker, ID: 11, Priority: Normal, IsBackground: True
+* <TEST_WARN>: SubsystemRegistration just finished running in background: 1520ms
+* <TEST_WARN>: RuntimeInitializeOnLoadMethods Static Constructor just finished running in background: 1520ms
+* <TEST_WARN>: AfterAssembliesLoaded just finished running in background: 1567ms
+* <TEST_WARN>: MainGoScript Static Constructor just finished running in background: 1583ms
+* <TEST_WARN>: BeforeSplashScreen just finished running in background: 1583ms
+* <TEST_WARN>: MainGoScript Constructor just finished running in background: 1583ms
+* <TEST_WARN>: NoDecorationSystem Static Constructor just ran: 2260ms
+* <TEST_WARN>: NoDecorationSystem Constructor just ran: 2260ms
+* <TEST_WARN>: NoDecorationSystem Static Constructor just started running in background: 2260ms , Thread info: Name: Thread Pool Worker, ID: 7, Priority: Normal, IsBackground: True
+* <TEST_WARN>: NoDecorationSystem Constructor just started running in background: 2260ms , Thread info: Name: Thread Pool Worker, ID: 4, Priority: Normal, IsBackground: True
+* <TEST_WARN>: FixedStepSimulationSystemGroup Static Constructor just ran: 2262ms
+* <TEST_WARN>: FixedStepSimulationSystemGroup Constructor just ran: 2262ms
+* <TEST_WARN>: FixedStepSimulationSystemGroup Static Constructor just started running in background: 2262ms , Thread info: Name: Thread Pool Worker, ID: 11, Priority: Normal, IsBackground: True
+* <TEST_WARN>: FixedStepSimulationSystemGroup Constructor just started running in background: 2262ms , Thread info: Name: Thread Pool Worker, ID: 12, Priority: Normal, IsBackground: True
+* <TEST_WARN>: LateSimulationSystemGroup Static Constructor just ran: 2262ms
+* <TEST_WARN>: LateSimulationSystemGroup Constructor just ran: 2262ms
+* <TEST_WARN>: LateSimulationSystemGroup Static Constructor just started running in background: 2262ms , Thread info: Name: Thread Pool Worker, ID: 5, Priority: Normal, IsBackground: True
+* <TEST_WARN>: LateSimulationSystemGroup Constructor just started running in background: 2262ms , Thread info: Name: Thread Pool Worker, ID: 6, Priority: Normal, IsBackground: True
+* <TEST_WARN>: NoDecorationSystem OnCreate just ran: 2272ms
+* <TEST_WARN>: NoDecorationSystem OnCreate just started running in background: 2273ms , Thread info: Name: Thread Pool Worker, ID: 9, Priority: Normal, IsBackground: True
+* <TEST_WARN>: FixedStepSimulationSystemGroup OnCreate just ran: 2291ms
+* <TEST_WARN>: FixedStepSimulationSystemGroup OnCreate just started running in background: 2291ms , Thread info: Name: Thread Pool Worker, ID: 13, Priority: Normal, IsBackground: True
+* <TEST_WARN>: LateSimulationSystemGroup OnCreate just ran: 2291ms
+* <TEST_WARN>: LateSimulationSystemGroup OnCreate just started running in background: 2292ms , Thread info: Name: Thread Pool Worker, ID: 14, Priority: Normal, IsBackground: True
+* <TEST_WARN>: BeforeSceneLoad just ran: 2302ms
+* <TEST_WARN>: Awake just ran: 2302ms
+* <TEST_WARN>: BeforeSceneLoad just started running in background: 2303ms , Thread info: Name: Thread Pool Worker, ID: 15, Priority: Normal, IsBackground: True
+* <TEST_WARN>: OnEnable just ran: 2303ms
+* <TEST_WARN>: Awake just started running in background: 2305ms , Thread info: Name: Thread Pool Worker, ID: 16, Priority: Normal, IsBackground: True
+* <TEST_WARN>: OnEnable just started running in background: 2305ms , Thread info: Name: Thread Pool Worker, ID: 17, Priority: Normal, IsBackground: True
+* <TEST_WARN>: AfterSceneLoad just ran: 2310ms
+* <TEST_WARN>: RuntimeInitializeOnLoadMethodDefault just ran: 2310ms
+* <TEST_WARN>: AfterSceneLoad just started running in background: 2310ms , Thread info: Name: Thread Pool Worker, ID: 18, Priority: Normal, IsBackground: True
+* <TEST_WARN>: RuntimeInitializeOnLoadMethodDefault just started running in background: 2310ms , Thread info: Name: Thread Pool Worker, ID: 19, Priority: Normal, IsBackground: True
+* <TEST_WARN>: Start just ran: 2843ms
+* <TEST_WARN>: Start just started running in background: 2843ms , Thread info: Name: Thread Pool Worker, ID: 20, Priority: Normal, IsBackground: True
+* <TEST_WARN>: FixedUpdate just ran: 2844ms
+* <TEST_WARN>: FixedUpdate just started running in background: 2844ms , Thread info: Name: Thread Pool Worker, ID: 21, Priority: Normal, IsBackground: True
+* <TEST_WARN>: Update just ran: 2848ms
+* <TEST_WARN>: FixedStepSimulationSystemGroup OnUpdate just ran: 2849ms
+* <TEST_WARN>: NoDecorationSystem OnUpdate just ran: 2850ms
+* <TEST_WARN>: LateSimulationSystemGroup OnUpdate just ran: 2853ms
+* <TEST_WARN>: LateUpdate just ran: 2853ms
+* <TEST_WARN>: Update just started running in background: 3011ms , Thread info: Name: Thread Pool Worker, ID: 22, Priority: Normal, IsBackground: True
+* <TEST_WARN>: FixedStepSimulationSystemGroup OnUpdate just started running in background: 3511ms , Thread info: Name: Thread Pool Worker, ID: 23, Priority: Normal, IsBackground: True
+* <TEST_WARN>: NoDecorationSystem Constructor just finished running in background: 3759ms
+* <TEST_WARN>: NoDecorationSystem Static Constructor just finished running in background: 3759ms
+* <TEST_WARN>: NoDecorationSystem OnUpdate just started running in background: 3759ms , Thread info: Name: Thread Pool Worker, ID: 4, Priority: Normal, IsBackground: True
+* <TEST_WARN>: LateSimulationSystemGroup OnUpdate just started running in background: 3759ms , Thread info: Name: Thread Pool Worker, ID: 7, Priority: Normal, IsBackground: True
+* <TEST_WARN>: FixedStepSimulationSystemGroup Static Constructor just finished running in background: 3763ms
+* <TEST_WARN>: FixedStepSimulationSystemGroup Constructor just finished running in background: 3763ms
+* <TEST_WARN>: LateSimulationSystemGroup Constructor just finished running in background: 3763ms
+* <TEST_WARN>: LateUpdate just started running in background: 3763ms , Thread info: Name: Thread Pool Worker, ID: 11, Priority: Normal, IsBackground: True
+* <TEST_WARN>: LateSimulationSystemGroup Static Constructor just finished running in background: 3763ms
+* <TEST_WARN>: NoDecorationSystem OnCreate just finished running in background: 3772ms
+* <TEST_WARN>: FixedStepSimulationSystemGroup OnCreate just finished running in background: 3791ms
+* <TEST_WARN>: LateSimulationSystemGroup OnCreate just finished running in background: 3791ms
+* <TEST_WARN>: BeforeSceneLoad just finished running in background: 3802ms
+* <TEST_WARN>: Awake just finished running in background: 3805ms
+* <TEST_WARN>: OnEnable just finished running in background: 3805ms
+* <TEST_WARN>: AfterSceneLoad just finished running in background: 3810ms
+* <TEST_WARN>: RuntimeInitializeOnLoadMethodDefault just finished running in background: 3810ms
+* <TEST_WARN>: Start just finished running in background: 4344ms
+* <TEST_WARN>: FixedUpdate just finished running in background: 4344ms
+* <TEST_WARN>: Update just finished running in background: 4511ms
+* <TEST_WARN>: FixedStepSimulationSystemGroup OnUpdate just finished running in background: 5013ms
+* <TEST_WARN>: NoDecorationSystem OnUpdate just finished running in background: 5261ms
+* <TEST_WARN>: LateSimulationSystemGroup OnUpdate just finished running in background: 5261ms
+* <TEST_WARN>: LateUpdate just finished running in background: 5265ms
 
 
-These are the results of the built version:
-* <TEST_WARN>: EngineManager Static Constructor just ran: 0ms
-* <TEST_WARN>: SubsystemRegistration just ran: 3ms
-* <TEST_WARN>: AfterAssembliesLoaded just ran: 4ms
-* <TEST_WARN>: BeforeSplashScreen just ran: 41ms
-* <TEST_WARN>: EngineManager Constructor just started running in a separate thread: 48ms , Thread info: ID: 3
-* <TEST_WARN>: EngineManager Constructor just finished running in a separate thread: 3050ms
-* <TEST_WARN>: BeforeSceneLoad just ran: 3126ms
-* <TEST_WARN>: Awake just ran: 3126ms
-* <TEST_WARN>: OnEnable just ran: 3127ms
-* <TEST_WARN>: AfterSceneLoad just ran: 3132ms
-* <TEST_WARN>: RuntimeInitializeOnLoadMethodDefault just ran: 3132ms
-* <TEST_WARN>: Start just ran: 3645ms
-* <TEST_WARN>: FixedUpdate just ran for the first time: 3646ms
-* <TEST_WARN>: Update just ran for the first time: 3651ms
-* <TEST_WARN>: LateUpdate just ran for the first time: 3652ms
+### Editor results with Domain Reloading enabled:
+These were printed after entering Play mode:
+* <TEST_WARN>: MainGoScript Static Constructor just ran: 0ms
+* <TEST_WARN>: MainGoScript Constructor just ran: 3ms
+* <TEST_WARN>: MainGoScript Static Constructor just started running in background: 6ms , Thread info: Name: Thread Pool Worker, ID: 70, Priority: Normal, IsBackground: True
+* <TEST_WARN>: MainGoScript Constructor just started running in background: 6ms , Thread info: Name: Thread Pool Worker, ID: 71, Priority: Normal, IsBackground: True
+* <TEST_WARN>: MainGoScript Constructor just ran: 1389ms
+* <TEST_WARN>: MainGoScript Constructor just started running in background: 1389ms , Thread info: Name: Thread Pool Worker, ID: 81, Priority: Normal, IsBackground: True
+* <TEST_WARN>: RuntimeInitializeOnLoadMethods Static Constructor just ran: 1395ms
+* <TEST_WARN>: SubsystemRegistration just ran: 1395ms
+* <TEST_WARN>: RuntimeInitializeOnLoadMethods Static Constructor just started running in background: 1395ms , Thread info: Name: Thread Pool Worker, ID: 74, Priority: Normal, IsBackground: True
+* <TEST_WARN>: AfterAssembliesLoaded just ran: 1395ms
+* <TEST_WARN>: SubsystemRegistration just started running in background: 1395ms , Thread info: Name: Thread Pool Worker, ID: 78, Priority: Normal, IsBackground: True
+* <TEST_WARN>: BeforeSplashScreen just ran: 1395ms
+* <TEST_WARN>: AfterAssembliesLoaded just started running in background: 1395ms , Thread info: Name: Thread Pool Worker, ID: 79, Priority: Normal, IsBackground: True
+* <TEST_WARN>: BeforeSplashScreen just started running in background: 1395ms , Thread info: Name: Thread Pool Worker, ID: 77, Priority: Normal, IsBackground: True
+* <TEST_WARN>: MainGoScript Static Constructor just finished running in background: 1509ms
+* <TEST_WARN>: MainGoScript Constructor just finished running in background: 1509ms
+* <TEST_WARN>: NoDecorationSystem Static Constructor just ran: 1520ms
+* <TEST_WARN>: NoDecorationSystem Static Constructor just started running in background: 1521ms , Thread info: Name: Thread Pool Worker, ID: 70, Priority: Normal, IsBackground: True
+* <TEST_WARN>: NoDecorationSystem Constructor just ran: 1521ms
+* <TEST_WARN>: NoDecorationSystem Constructor just started running in background: 1521ms , Thread info: Name: Thread Pool Worker, ID: 71, Priority: Normal, IsBackground: True
+* <TEST_WARN>: FixedStepSimulationSystemGroup Static Constructor just ran: 1524ms
+* <TEST_WARN>: FixedStepSimulationSystemGroup Constructor just ran: 1524ms
+* <TEST_WARN>: FixedStepSimulationSystemGroup Static Constructor just started running in background: 1524ms , Thread info: Name: Thread Pool Worker, ID: 82, Priority: Normal, IsBackground: True
+* <TEST_WARN>: LateSimulationSystemGroup Static Constructor just ran: 1525ms
+* <TEST_WARN>: FixedStepSimulationSystemGroup Constructor just started running in background: 1525ms , Thread info: Name: Thread Pool Worker, ID: 73, Priority: Normal, IsBackground: True
+* <TEST_WARN>: LateSimulationSystemGroup Constructor just ran: 1525ms
+* <TEST_WARN>: LateSimulationSystemGroup Static Constructor just started running in background: 1525ms , Thread info: Name: Thread Pool Worker, ID: 84, Priority: Normal, IsBackground: True
+* <TEST_WARN>: LateSimulationSystemGroup Constructor just started running in background: 1526ms , Thread info: Name: Thread Pool Worker, ID: 85, Priority: Normal, IsBackground: True
+* <TEST_WARN>: NoDecorationSystem OnCreate just ran: 1557ms
+* <TEST_WARN>: NoDecorationSystem OnCreate just started running in background: 1557ms , Thread info: Name: Thread Pool Worker, ID: 86, Priority: Normal, IsBackground: True
+* <TEST_WARN>: FixedStepSimulationSystemGroup OnCreate just ran: 1586ms
+* <TEST_WARN>: FixedStepSimulationSystemGroup OnCreate just started running in background: 1586ms , Thread info: Name: Thread Pool Worker, ID: 87, Priority: Normal, IsBackground: True
+* <TEST_WARN>: LateSimulationSystemGroup OnCreate just ran: 1587ms
+* <TEST_WARN>: LateSimulationSystemGroup OnCreate just started running in background: 1587ms , Thread info: Name: Thread Pool Worker, ID: 88, Priority: Normal, IsBackground: True
+* <TEST_WARN>: BeforeSceneLoad just ran: 1602ms
+* <TEST_WARN>: Awake just ran: 1602ms
+* <TEST_WARN>: BeforeSceneLoad just started running in background: 1602ms , Thread info: Name: Thread Pool Worker, ID: 89, Priority: Normal, IsBackground: True
+* <TEST_WARN>: OnEnable just ran: 1602ms
+* <TEST_WARN>: Awake just started running in background: 1602ms , Thread info: Name: Thread Pool Worker, ID: 90, Priority: Normal, IsBackground: True
+* <TEST_WARN>: OnEnable just started running in background: 1602ms , Thread info: Name: Thread Pool Worker, ID: 91, Priority: Normal, IsBackground: True
+* <TEST_WARN>: AfterSceneLoad just ran: 1800ms
+* <TEST_WARN>: RuntimeInitializeOnLoadMethodDefault just ran: 1800ms
+* <TEST_WARN>: Start just ran: 1835ms
+* <TEST_WARN>: FixedUpdate just ran: 1836ms
+* <TEST_WARN>: Update just ran: 1839ms
+* <TEST_WARN>: FixedStepSimulationSystemGroup OnUpdate just ran: 1841ms
+* <TEST_WARN>: NoDecorationSystem OnUpdate just ran: 1843ms
+* <TEST_WARN>: LateSimulationSystemGroup OnUpdate just ran: 1848ms
+* <TEST_WARN>: LateUpdate just ran: 1848ms
+* <TEST_WARN>: AfterSceneLoad just started running in background: 2810ms , Thread info: Name: Thread Pool Worker, ID: 92, Priority: Normal, IsBackground: True
+* <TEST_WARN>: MainGoScript Constructor just finished running in background: 2889ms
+* <TEST_WARN>: RuntimeInitializeOnLoadMethodDefault just started running in background: 2889ms , Thread info: Name: Thread Pool Worker, ID: 81, Priority: Normal, IsBackground: True
+* <TEST_WARN>: AfterAssembliesLoaded just finished running in background: 2895ms
+* <TEST_WARN>: SubsystemRegistration just finished running in background: 2895ms
+* <TEST_WARN>: RuntimeInitializeOnLoadMethods Static Constructor just finished running in background: 2895ms
+* <TEST_WARN>: BeforeSplashScreen just finished running in background: 2895ms
+* <TEST_WARN>: Start just started running in background: 2896ms , Thread info: Name: Thread Pool Worker, ID: 79, Priority: Normal, IsBackground: True
+* <TEST_WARN>: FixedUpdate just started running in background: 2896ms , Thread info: Name: Thread Pool Worker, ID: 78, Priority: Normal, IsBackground: True
+* <TEST_WARN>: Update just started running in background: 2896ms , Thread info: Name: Thread Pool Worker, ID: 74, Priority: Normal, IsBackground: True
+* <TEST_WARN>: FixedStepSimulationSystemGroup OnUpdate just started running in background: 2896ms , Thread info: Name: Thread Pool Worker, ID: 77, Priority: Normal, IsBackground: True
+* <TEST_WARN>: NoDecorationSystem Static Constructor just finished running in background: 3021ms
+* <TEST_WARN>: NoDecorationSystem Constructor just finished running in background: 3021ms
+* <TEST_WARN>: NoDecorationSystem OnUpdate just started running in background: 3021ms , Thread info: Name: Thread Pool Worker, ID: 70, Priority: Normal, IsBackground: True
+* <TEST_WARN>: LateSimulationSystemGroup OnUpdate just started running in background: 3021ms , Thread info: Name: Thread Pool Worker, ID: 71, Priority: Normal, IsBackground: True
+* <TEST_WARN>: FixedStepSimulationSystemGroup Static Constructor just finished running in background: 3026ms
+* <TEST_WARN>: FixedStepSimulationSystemGroup Constructor just finished running in background: 3026ms
+* <TEST_WARN>: LateUpdate just started running in background: 3026ms , Thread info: Name: Thread Pool Worker, ID: 82, Priority: Normal, IsBackground: True
+* <TEST_WARN>: LateSimulationSystemGroup Constructor just finished running in background: 3027ms
+* <TEST_WARN>: LateSimulationSystemGroup Static Constructor just finished running in background: 3027ms
+* <TEST_WARN>: NoDecorationSystem OnCreate just finished running in background: 3059ms
+* <TEST_WARN>: FixedStepSimulationSystemGroup OnCreate just finished running in background: 3087ms
+* <TEST_WARN>: LateSimulationSystemGroup OnCreate just finished running in background: 3088ms
+* <TEST_WARN>: BeforeSceneLoad just finished running in background: 3102ms
+* <TEST_WARN>: Awake just finished running in background: 3103ms
+* <TEST_WARN>: OnEnable just finished running in background: 3103ms
+* <TEST_WARN>: AfterSceneLoad just finished running in background: 4312ms
+* <TEST_WARN>: RuntimeInitializeOnLoadMethodDefault just finished running in background: 4391ms
+* <TEST_WARN>: Update just finished running in background: 4397ms
+* <TEST_WARN>: Start just finished running in background: 4397ms
+* <TEST_WARN>: FixedUpdate just finished running in background: 4397ms
+* <TEST_WARN>: FixedStepSimulationSystemGroup OnUpdate just finished running in background: 4397ms
+* <TEST_WARN>: LateSimulationSystemGroup OnUpdate just finished running in background: 4521ms
+* <TEST_WARN>: NoDecorationSystem OnUpdate just finished running in background: 4521ms
+* <TEST_WARN>: LateUpdate just finished running in background: 4526ms
 
 
-As was the case in Test 2, the Unity Editor was delayed in entering Play Mode. Specifically, there was a message box which reported that the Editor was waiting for some code to finish running. For the built version, the same delay in a window appearing after the program's icon appeared on the taskbar that was observed in Test 2 was present in this build. On the other hand, the delay before the splash screen ended was not present. That said, the splash screen also never drew the "Powered by Unity" animation. Instead, as soon as the game's window appeared, it just went straight from what appears to be the first frame of the animation to the game camera's view.
+Finally, these messages were printed after exiting Play Mode:
+* <TEST_WARN>: MainGoScript Constructor just ran: 11537ms
+* <TEST_WARN>: MainGoScript Constructor just started running in background: 11537ms , Thread info: Name: Thread Pool Worker, ID: 85, Priority: Normal, IsBackground: True
+* <TEST_WARN>: MainGoScript Constructor just finished running in background: 13037ms
+
+
+### Editor results with Domain Reloading disabled:
+With Domain Reloading disabled, things changed somewhat.
+
+Messages similar to the following were printed after entering Play mode for the first time (after launching the Editor or disabling Domain Reloading):
+* <TEST_WARN>: MainGoScript Constructor just ran: 260389ms
+* <TEST_WARN>: MainGoScript Constructor just started running in background: 260389ms , Thread info: Name: Thread Pool Worker, ID: 97, Priority: Normal, IsBackground: True
+* <TEST_WARN>: SubsystemRegistration just ran: 260390ms
+* <TEST_WARN>: AfterAssembliesLoaded just ran: 260390ms
+* <TEST_WARN>: SubsystemRegistration just started running in background: 260390ms , Thread info: Name: Thread Pool Worker, ID: 96, Priority: Normal, IsBackground: True
+* <TEST_WARN>: BeforeSplashScreen just ran: 260390ms
+* <TEST_WARN>: AfterAssembliesLoaded just started running in background: 260390ms , Thread info: Name: Thread Pool Worker, ID: 99, Priority: Normal, IsBackground: True
+* <TEST_WARN>: BeforeSplashScreen just started running in background: 260391ms , Thread info: Name: Thread Pool Worker, ID: 100, Priority: Normal, IsBackground: True
+* <TEST_WARN>: NoDecorationSystem Constructor just ran: 260391ms
+* <TEST_WARN>: NoDecorationSystem Constructor just started running in background: 260392ms , Thread info: Name: Thread Pool Worker, ID: 101, Priority: Normal, IsBackground: True
+* <TEST_WARN>: FixedStepSimulationSystemGroup Constructor just ran: 260392ms
+* <TEST_WARN>: LateSimulationSystemGroup Constructor just ran: 260392ms
+* <TEST_WARN>: FixedStepSimulationSystemGroup Constructor just started running in background: 260392ms , Thread info: Name: Thread Pool Worker, ID: 102, Priority: Normal, IsBackground: True
+* <TEST_WARN>: LateSimulationSystemGroup Constructor just started running in background: 260392ms , Thread info: Name: Thread Pool Worker, ID: 103, Priority: Normal, IsBackground: True
+* <TEST_WARN>: NoDecorationSystem OnCreate just ran: 260393ms
+* <TEST_WARN>: NoDecorationSystem OnCreate just started running in background: 260393ms , Thread info: Name: Thread Pool Worker, ID: 104, Priority: Normal, IsBackground: True
+* <TEST_WARN>: FixedStepSimulationSystemGroup OnCreate just ran: 260396ms
+* <TEST_WARN>: LateSimulationSystemGroup OnCreate just ran: 260396ms
+* <TEST_WARN>: FixedStepSimulationSystemGroup OnCreate just started running in background: 260396ms , Thread info: Name: Thread Pool Worker, ID: 105, Priority: Normal, IsBackground: True
+* <TEST_WARN>: LateSimulationSystemGroup OnCreate just started running in background: 260396ms , Thread info: Name: Thread Pool Worker, ID: 106, Priority: Normal, IsBackground: True
+* <TEST_WARN>: BeforeSceneLoad just ran: 260396ms
+* <TEST_WARN>: BeforeSceneLoad just started running in background: 260397ms , Thread info: Name: Thread Pool Worker, ID: 107, Priority: Normal, IsBackground: True
+* <TEST_WARN>: Awake just ran: 260397ms
+* <TEST_WARN>: OnEnable just ran: 260397ms
+* <TEST_WARN>: Awake just started running in background: 260397ms , Thread info: Name: Thread Pool Worker, ID: 108, Priority: Normal, IsBackground: True
+* <TEST_WARN>: AfterSceneLoad just ran: 260566ms
+* <TEST_WARN>: RuntimeInitializeOnLoadMethodDefault just ran: 260566ms
+* <TEST_WARN>: Start just ran: 260566ms
+* <TEST_WARN>: FixedUpdate just ran: 260567ms
+* <TEST_WARN>: Update just ran: 260567ms
+* <TEST_WARN>: FixedStepSimulationSystemGroup OnUpdate just ran: 260567ms
+* <TEST_WARN>: NoDecorationSystem OnUpdate just ran: 260567ms
+* <TEST_WARN>: LateSimulationSystemGroup OnUpdate just ran: 260567ms
+* <TEST_WARN>: LateUpdate just ran: 260567ms
+* <TEST_WARN>: OnEnable just started running in background: 261732ms , Thread info: Name: Thread Pool Worker, ID: 109, Priority: Normal, IsBackground: True
+* <TEST_WARN>: AfterSceneLoad just started running in background: 261732ms , Thread info: Name: Thread Pool Worker, ID: 110, Priority: Normal, IsBackground: True
+* <TEST_WARN>: RuntimeInitializeOnLoadMethodDefault just started running in background: 261732ms , Thread info: Name: Thread Pool Worker, ID: 111, Priority: Normal, IsBackground: True
+* <TEST_WARN>: Start just started running in background: 261733ms , Thread info: Name: Thread Pool Worker, ID: 112, Priority: Normal, IsBackground: True
+* <TEST_WARN>: FixedUpdate just started running in background: 261733ms , Thread info: Name: Thread Pool Worker, ID: 113, Priority: Normal, IsBackground: True
+* <TEST_WARN>: Update just started running in background: 261733ms , Thread info: Name: Thread Pool Worker, ID: 114, Priority: Normal, IsBackground: True
+* <TEST_WARN>: FixedStepSimulationSystemGroup OnUpdate just started running in background: 261733ms , Thread info: Name: Thread Pool Worker, ID: 115, Priority: Normal, IsBackground: True
+* <TEST_WARN>: SubsystemRegistration just finished running in background: 261890ms
+* <TEST_WARN>: MainGoScript Constructor just finished running in background: 261890ms
+* <TEST_WARN>: NoDecorationSystem OnUpdate just started running in background: 261890ms , Thread info: Name: Thread Pool Worker, ID: 96, Priority: Normal, IsBackground: True
+* <TEST_WARN>: LateSimulationSystemGroup OnUpdate just started running in background: 261890ms , Thread info: Name: Thread Pool Worker, ID: 97, Priority: Normal, IsBackground: True
+* <TEST_WARN>: BeforeSplashScreen just finished running in background: 261891ms
+* <TEST_WARN>: AfterAssembliesLoaded just finished running in background: 261891ms
+* <TEST_WARN>: LateUpdate just started running in background: 261891ms , Thread info: Name: Thread Pool Worker, ID: 100, Priority: Normal, IsBackground: True
+* <TEST_WARN>: NoDecorationSystem Constructor just finished running in background: 261892ms
+* <TEST_WARN>: NoDecorationSystem OnCreate just finished running in background: 261893ms
+* <TEST_WARN>: FixedStepSimulationSystemGroup Constructor just finished running in background: 261893ms
+* <TEST_WARN>: LateSimulationSystemGroup Constructor just finished running in background: 261893ms
+* <TEST_WARN>: FixedStepSimulationSystemGroup OnCreate just finished running in background: 261897ms
+* <TEST_WARN>: LateSimulationSystemGroup OnCreate just finished running in background: 261898ms
+* <TEST_WARN>: Awake just finished running in background: 261898ms
+* <TEST_WARN>: BeforeSceneLoad just finished running in background: 261898ms
+* <TEST_WARN>: OnEnable just finished running in background: 263232ms
+* <TEST_WARN>: Update just finished running in background: 263233ms
+* <TEST_WARN>: FixedStepSimulationSystemGroup OnUpdate just finished running in background: 263233ms
+* <TEST_WARN>: Start just finished running in background: 263233ms
+* <TEST_WARN>: FixedUpdate just finished running in background: 263233ms
+* <TEST_WARN>: RuntimeInitializeOnLoadMethodDefault just finished running in background: 263233ms
+* <TEST_WARN>: AfterSceneLoad just finished running in background: 263233ms
+* <TEST_WARN>: NoDecorationSystem OnUpdate just finished running in background: 263390ms
+* <TEST_WARN>: LateSimulationSystemGroup OnUpdate just finished running in background: 263390ms
+* <TEST_WARN>: LateUpdate just finished running in background: 263391ms
+
+
+Finally, this message was printed after exiting Play Mode:
+* <TEST_WARN>: MainGoScript Constructor just ran: 275789ms
+* <TEST_WARN>: MainGoScript Constructor just started running in background: 275789ms , Thread info: Name: Thread Pool Worker, ID: 104, Priority: Normal, IsBackground: True
+* <TEST_WARN>: MainGoScript Constructor just finished running in background: 277290ms
+
+
+Subsequent Play Mode runs without restarting the Editor gave results similar to the following:
+* <TEST_WARN>: MainGoScript Constructor just ran: 2033721ms
+* <TEST_WARN>: MainGoScript Constructor just started running in background: 2033721ms , Thread info: Name: Thread Pool Worker, ID: 119, Priority: Normal, IsBackground: True
+* <TEST_WARN>: SubsystemRegistration just ran: 2033722ms
+* <TEST_WARN>: AfterAssembliesLoaded just ran: 2033722ms
+* <TEST_WARN>: SubsystemRegistration just started running in background: 2033722ms , Thread info: Name: Thread Pool Worker, ID: 120, Priority: Normal, IsBackground: True
+* <TEST_WARN>: AfterAssembliesLoaded just started running in background: 2033722ms , Thread info: Name: Thread Pool Worker, ID: 121, Priority: Normal, IsBackground: True
+* <TEST_WARN>: BeforeSplashScreen just ran: 2033722ms
+* <TEST_WARN>: BeforeSplashScreen just started running in background: 2033722ms , Thread info: Name: Thread Pool Worker, ID: 122, Priority: Normal, IsBackground: True
+* <TEST_WARN>: NoDecorationSystem Constructor just ran: 2033723ms
+* <TEST_WARN>: NoDecorationSystem Constructor just started running in background: 2033723ms , Thread info: Name: Thread Pool Worker, ID: 123, Priority: Normal, IsBackground: True
+* <TEST_WARN>: FixedStepSimulationSystemGroup Constructor just ran: 2033724ms
+* <TEST_WARN>: LateSimulationSystemGroup Constructor just ran: 2033724ms
+* <TEST_WARN>: FixedStepSimulationSystemGroup Constructor just started running in background: 2033724ms , Thread info: Name: Thread Pool Worker, ID: 124, Priority: Normal, IsBackground: True
+* <TEST_WARN>: LateSimulationSystemGroup Constructor just started running in background: 2033724ms , Thread info: Name: Thread Pool Worker, ID: 125, Priority: Normal, IsBackground: True
+* <TEST_WARN>: NoDecorationSystem OnCreate just ran: 2033724ms
+* <TEST_WARN>: NoDecorationSystem OnCreate just started running in background: 2033725ms , Thread info: Name: Thread Pool Worker, ID: 126, Priority: Normal, IsBackground: True
+* <TEST_WARN>: FixedStepSimulationSystemGroup OnCreate just ran: 2033728ms
+* <TEST_WARN>: LateSimulationSystemGroup OnCreate just ran: 2033728ms
+* <TEST_WARN>: FixedStepSimulationSystemGroup OnCreate just started running in background: 2033728ms , Thread info: Name: Thread Pool Worker, ID: 127, Priority: Normal, IsBackground: True
+* <TEST_WARN>: LateSimulationSystemGroup OnCreate just started running in background: 2033728ms , Thread info: Name: Thread Pool Worker, ID: 128, Priority: Normal, IsBackground: True
+* <TEST_WARN>: BeforeSceneLoad just ran: 2033728ms
+* <TEST_WARN>: Awake just ran: 2033728ms
+* <TEST_WARN>: OnEnable just ran: 2033728ms
+* <TEST_WARN>: AfterSceneLoad just ran: 2033903ms
+* <TEST_WARN>: RuntimeInitializeOnLoadMethodDefault just ran: 2033903ms
+* <TEST_WARN>: Start just ran: 2033904ms
+* <TEST_WARN>: FixedUpdate just ran: 2033904ms
+* <TEST_WARN>: Update just ran: 2033904ms
+* <TEST_WARN>: FixedStepSimulationSystemGroup OnUpdate just ran: 2033904ms
+* <TEST_WARN>: NoDecorationSystem OnUpdate just ran: 2033904ms
+* <TEST_WARN>: LateSimulationSystemGroup OnUpdate just ran: 2033904ms
+* <TEST_WARN>: LateUpdate just ran: 2033904ms
+* <TEST_WARN>: BeforeSceneLoad just started running in background: 2034723ms , Thread info: Name: Thread Pool Worker, ID: 129, Priority: Normal, IsBackground: True
+* <TEST_WARN>: Awake just started running in background: 2034723ms , Thread info: Name: Thread Pool Worker, ID: 130, Priority: Normal, IsBackground: True
+* <TEST_WARN>: OnEnable just started running in background: 2034723ms , Thread info: Name: Thread Pool Worker, ID: 131, Priority: Normal, IsBackground: True
+* <TEST_WARN>: AfterSceneLoad just started running in background: 2034724ms , Thread info: Name: Thread Pool Worker, ID: 132, Priority: Normal, IsBackground: True
+* <TEST_WARN>: RuntimeInitializeOnLoadMethodDefault just started running in background: 2034724ms , Thread info: Name: Thread Pool Worker, ID: 133, Priority: Normal, IsBackground: True
+* <TEST_WARN>: Start just started running in background: 2034724ms , Thread info: Name: Thread Pool Worker, ID: 134, Priority: Normal, IsBackground: True
+* <TEST_WARN>: FixedUpdate just started running in background: 2034724ms , Thread info: Name: Thread Pool Worker, ID: 135, Priority: Normal, IsBackground: True
+* <TEST_WARN>: Update just started running in background: 2034724ms , Thread info: Name: Thread Pool Worker, ID: 136, Priority: Normal, IsBackground: True
+* <TEST_WARN>: MainGoScript Constructor just finished running in background: 2035222ms
+* <TEST_WARN>: FixedStepSimulationSystemGroup OnUpdate just started running in background: 2035222ms , Thread info: Name: Thread Pool Worker, ID: 119, Priority: Normal, IsBackground: True
+* <TEST_WARN>: BeforeSplashScreen just finished running in background: 2035223ms
+* <TEST_WARN>: SubsystemRegistration just finished running in background: 2035223ms
+* <TEST_WARN>: AfterAssembliesLoaded just finished running in background: 2035223ms
+* <TEST_WARN>: NoDecorationSystem OnUpdate just started running in background: 2035223ms , Thread info: Name: Thread Pool Worker, ID: 122, Priority: Normal, IsBackground: True
+* <TEST_WARN>: LateSimulationSystemGroup OnUpdate just started running in background: 2035223ms , Thread info: Name: Thread Pool Worker, ID: 120, Priority: Normal, IsBackground: True
+* <TEST_WARN>: LateUpdate just started running in background: 2035223ms , Thread info: Name: Thread Pool Worker, ID: 121, Priority: Normal, IsBackground: True
+* <TEST_WARN>: NoDecorationSystem Constructor just finished running in background: 2035224ms
+* <TEST_WARN>: FixedStepSimulationSystemGroup Constructor just finished running in background: 2035224ms
+* <TEST_WARN>: LateSimulationSystemGroup Constructor just finished running in background: 2035225ms
+* <TEST_WARN>: NoDecorationSystem OnCreate just finished running in background: 2035225ms
+* <TEST_WARN>: FixedStepSimulationSystemGroup OnCreate just finished running in background: 2035229ms
+* <TEST_WARN>: LateSimulationSystemGroup OnCreate just finished running in background: 2035229ms
+* <TEST_WARN>: Update just finished running in background: 2036225ms
+* <TEST_WARN>: FixedUpdate just finished running in background: 2036225ms
+* <TEST_WARN>: Awake just finished running in background: 2036225ms
+* <TEST_WARN>: RuntimeInitializeOnLoadMethodDefault just finished running in background: 2036225ms
+* <TEST_WARN>: BeforeSceneLoad just finished running in background: 2036225ms
+* <TEST_WARN>: AfterSceneLoad just finished running in background: 2036225ms
+* <TEST_WARN>: Start just finished running in background: 2036225ms
+* <TEST_WARN>: OnEnable just finished running in background: 2036225ms
+* <TEST_WARN>: FixedStepSimulationSystemGroup OnUpdate just finished running in background: 2036722ms
+* <TEST_WARN>: LateUpdate just finished running in background: 2036724ms
+* <TEST_WARN>: LateSimulationSystemGroup OnUpdate just finished running in background: 2036724ms
+* <TEST_WARN>: NoDecorationSystem OnUpdate just finished running in background: 2036724ms
+* <TEST_WARN>: MainGoScript Constructor just ran: 2040730ms
+* <TEST_WARN>: MainGoScript Constructor just started running in background: 2040730ms , Thread info: Name: Thread Pool Worker, ID: 127, Priority: Normal, IsBackground: True
+* <TEST_WARN>: MainGoScript Constructor just finished running in background: 2042230ms
 
 
 ## Interpretation of results
@@ -956,125 +1244,44 @@ public class UtilsScript : MonoBehaviour
 }
 ```
 
-The test script used to gather the third set of results for Test 3 is mostly the same as the Test 2 script above, with the following change made to the Public Constructor. This test was to confirm whether the only startup method that runs in a background thread managed by Unity blocks other methods from running while busy with a long job:
+## Test 3 scripts
 ```c#
-public EngineManager()
-{
-    Thread thisThread = Thread.CurrentThread;
-    if (thisThread.ManagedThreadId == 1)
-    {
-        Debug.LogWarning($"<TEST_WARN>: EngineManager Constructor just ran in main thread: {Stopwatch.ElapsedMilliseconds.ToString()}ms");
-        return;
-    }
-
-    Debug.LogWarning(
-        $"<TEST_WARN>: EngineManager Constructor just started running in a separate thread: {Stopwatch.ElapsedMilliseconds.ToString()}ms , " +
-        $"Thread info: ID: {thisThread.ManagedThreadId.ToString()}");
-    Thread.Sleep(3000);
-    Debug.LogWarning(
-        $"<TEST_WARN>: EngineManager Constructor just finished running in a separate thread: {Stopwatch.ElapsedMilliseconds.ToString()}ms");
-}
-```
-
-Finally, this test script was used to gather the fourth set of results for Test 4, to what happens if the long running protion of Test 2's code is moved into separate threads:
-```c#
-public class EngineManager : MonoBehaviour
+public class MainGoScript : MonoBehaviour
 {
     private bool _updateRun;
     private bool _fixedUpdateRun;
     private bool _lateUpdateRun;
-    private static readonly Stopwatch Stopwatch = Stopwatch.StartNew();
 
-    public EngineManager()
+    public MainGoScript()
     {
-        Thread newThread = new Thread(ThreadCode);
-        newThread.Start("EngineManager Constructor");
-        Debug.LogWarning($"<TEST_WARN>: EngineManager Constructor just ran: {Stopwatch.ElapsedMilliseconds.ToString()}ms");
+        UtilsScript.PrintFormattedMsgToConsoleAndDoBackgroundThread("MainGoScript Constructor");
     }
     
-    static EngineManager()
+    static MainGoScript()
     {
-        Thread newThread = new Thread(ThreadCode);
-        newThread.Start("EngineManager Static Constructor");
-        Debug.LogWarning($"<TEST_WARN>: EngineManager Static Constructor just ran: {Stopwatch.ElapsedMilliseconds.ToString()}ms");
+        UtilsScript.PrintFormattedMsgToConsoleAndDoBackgroundThread("MainGoScript Static Constructor");
     }
     
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    private static void SubSystemRegistration()
-    {
-        Thread newThread = new Thread(ThreadCode);
-        newThread.Start("SubsystemRegistration");
-        Debug.LogWarning($"<TEST_WARN>: SubsystemRegistration just ran: {Stopwatch.ElapsedMilliseconds.ToString()}ms");
-    }
-    
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterAssembliesLoaded)]
-    private static void AfterAssembliesLoaded()
-    {
-        Thread newThread = new Thread(ThreadCode);
-        newThread.Start("AfterAssembliesLoaded");
-        Debug.LogWarning($"<TEST_WARN>: AfterAssembliesLoaded just ran: {Stopwatch.ElapsedMilliseconds.ToString()}ms");
-    }
-    
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSplashScreen)]
-    private static void BeforeSplashScreen()
-    {
-        Thread newThread = new Thread(ThreadCode);
-        newThread.Start("BeforeSplashScreen");
-        Debug.LogWarning($"<TEST_WARN>: BeforeSplashScreen just ran: {Stopwatch.ElapsedMilliseconds.ToString()}ms");
-    }
-    
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
-    private static void BeforeSceneLoad()
-    {
-        Thread newThread = new Thread(ThreadCode);
-        newThread.Start("BeforeSceneLoad");
-        Debug.LogWarning($"<TEST_WARN>: BeforeSceneLoad just ran: {Stopwatch.ElapsedMilliseconds.ToString()}ms");
-    }
-    
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-    private static void AfterSceneLoad()
-    {
-        Thread newThread = new Thread(ThreadCode);
-        newThread.Start("AfterSceneLoad");
-        Debug.LogWarning($"<TEST_WARN>: AfterSceneLoad just ran: {Stopwatch.ElapsedMilliseconds.ToString()}ms");
-    }
-    
-    [RuntimeInitializeOnLoadMethod]
-    private static void RuntimeInitializeOnLoadMethodDefault()
-    {
-        Thread newThread = new Thread(ThreadCode);
-        newThread.Start("RuntimeInitializeOnLoadMethodDefault");
-        Debug.LogWarning($"<TEST_WARN>: RuntimeInitializeOnLoadMethodDefault just ran: {Stopwatch.ElapsedMilliseconds.ToString()}ms");
-    }
-
     private void Awake()
     {
-        Thread newThread = new Thread(ThreadCode);
-        newThread.Start("Awake");
-        Debug.LogWarning($"<TEST_WARN>: Awake just ran: {Stopwatch.ElapsedMilliseconds.ToString()}ms");
+        UtilsScript.PrintFormattedMsgToConsoleAndDoBackgroundThread("Awake");
     }
 
     private void Start()
     {
-        Thread newThread = new Thread(ThreadCode);
-        newThread.Start("Start");
-        Debug.LogWarning($"<TEST_WARN>: Start just ran: {Stopwatch.ElapsedMilliseconds.ToString()}ms");
+        UtilsScript.PrintFormattedMsgToConsoleAndDoBackgroundThread("Start");
     }
 
     private void OnEnable()
     {
-        Thread newThread = new Thread(ThreadCode);
-        newThread.Start("OnEnable");
-        Debug.LogWarning($"<TEST_WARN>: OnEnable just ran: {Stopwatch.ElapsedMilliseconds.ToString()}ms");
+        UtilsScript.PrintFormattedMsgToConsoleAndDoBackgroundThread("OnEnable");
     }
 
     private void Update()
     {
         if (!_updateRun)
         {
-            Thread newThread = new Thread(ThreadCode);
-            newThread.Start("Update");
-            Debug.LogWarning($"<TEST_WARN>: Update just ran for the first time: {Stopwatch.ElapsedMilliseconds.ToString()}ms");
+            UtilsScript.PrintFormattedMsgToConsoleAndDoBackgroundThread("Update");
             _updateRun = true;
         }
     }
@@ -1083,9 +1290,7 @@ public class EngineManager : MonoBehaviour
     {
         if (!_fixedUpdateRun)
         {
-            Thread newThread = new Thread(ThreadCode);
-            newThread.Start("FixedUpdate");
-            Debug.LogWarning($"<TEST_WARN>: FixedUpdate just ran for the first time: {Stopwatch.ElapsedMilliseconds.ToString()}ms");
+            UtilsScript.PrintFormattedMsgToConsoleAndDoBackgroundThread("FixedUpdate");
             _fixedUpdateRun = true;
         }
     }
@@ -1094,22 +1299,165 @@ public class EngineManager : MonoBehaviour
     {
         if (!_lateUpdateRun)
         {
-            Thread newThread = new Thread(ThreadCode);
-            newThread.Start("LateUpdate");
-            Debug.LogWarning($"<TEST_WARN>: LateUpdate just ran for the first time: {Stopwatch.ElapsedMilliseconds.ToString()}ms");
+            UtilsScript.PrintFormattedMsgToConsoleAndDoBackgroundThread("LateUpdate");
             _lateUpdateRun = true;
         }
     }
+}
 
-
-    private static void ThreadCode(object data)
+//[UpdateInGroup(typeof(SimulationSystemGroup))]    // Systems run in the SimulationSystemGroup by default, from what I've read.
+public partial class NoDecorationSystem : SystemBase
+{
+    private bool _updateRun;
+    
+    public NoDecorationSystem()
     {
-        string codePath = data.ToString();
-        Debug.LogWarning(
-            $"<TEST_WARN>: {codePath} just started running in a separate thread: {Stopwatch.ElapsedMilliseconds.ToString()}ms , " +
-            $"Thread info: ID: {Thread.CurrentThread.ManagedThreadId.ToString()}");
-        Thread.Sleep(3000);
-        Debug.LogWarning($"<TEST_WARN>: {codePath} just finished running in a separate thread: {Stopwatch.ElapsedMilliseconds.ToString()}ms");
+        UtilsScript.PrintFormattedMsgToConsoleAndDoBackgroundThread("NoDecorationSystem Constructor");
+    }
+    
+    static NoDecorationSystem()
+    {
+        UtilsScript.PrintFormattedMsgToConsoleAndDoBackgroundThread("NoDecorationSystem Static Constructor");
+    }
+    
+    protected override void OnCreate()
+    {
+        UtilsScript.PrintFormattedMsgToConsoleAndDoBackgroundThread("NoDecorationSystem OnCreate");
+    }
+    
+    protected override void OnUpdate()
+    {
+        if (_updateRun)
+            return;
+        
+        UtilsScript.PrintFormattedMsgToConsoleAndDoBackgroundThread("NoDecorationSystem OnUpdate");
+        _updateRun = true;
+    }
+}
+
+[UpdateInGroup(typeof(FixedStepSimulationSystemGroup))]
+public partial class FixedStepSimulationSystemGroupSystem : SystemBase
+{
+    private bool _updateRun;
+
+    public FixedStepSimulationSystemGroupSystem()
+    {
+        UtilsScript.PrintFormattedMsgToConsoleAndDoBackgroundThread("FixedStepSimulationSystemGroup Constructor");
+    }
+    
+    static FixedStepSimulationSystemGroupSystem()
+    {
+        UtilsScript.PrintFormattedMsgToConsoleAndDoBackgroundThread("FixedStepSimulationSystemGroup Static Constructor");
+    }
+    
+    protected override void OnCreate()
+    {
+        UtilsScript.PrintFormattedMsgToConsoleAndDoBackgroundThread("FixedStepSimulationSystemGroup OnCreate");
+    }
+    
+    protected override void OnUpdate()
+    {
+        if (_updateRun)
+            return;
+        
+        UtilsScript.PrintFormattedMsgToConsoleAndDoBackgroundThread("FixedStepSimulationSystemGroup OnUpdate");
+        _updateRun = true;
+    }
+}
+
+[UpdateInGroup(typeof(LateSimulationSystemGroup))]
+public partial class LateSimulationSystemGroupSystem : SystemBase
+{
+    private bool _updateRun;
+
+    public LateSimulationSystemGroupSystem()
+    {
+        UtilsScript.PrintFormattedMsgToConsoleAndDoBackgroundThread("LateSimulationSystemGroup Constructor");
+    }
+    
+    static LateSimulationSystemGroupSystem()
+    {
+        UtilsScript.PrintFormattedMsgToConsoleAndDoBackgroundThread("LateSimulationSystemGroup Static Constructor");
+    }
+    
+    protected override void OnCreate()
+    {
+        UtilsScript.PrintFormattedMsgToConsoleAndDoBackgroundThread("LateSimulationSystemGroup OnCreate");
+    }
+    
+    protected override void OnUpdate()
+    {
+        if (_updateRun)
+            return;
+        
+        UtilsScript.PrintFormattedMsgToConsoleAndDoBackgroundThread("LateSimulationSystemGroup OnUpdate");
+        _updateRun = true;
+    }
+}
+
+public static class RuntimeInitializeOnLoadMethods
+{
+	static RuntimeInitializeOnLoadMethods()
+	{
+		UtilsScript.PrintFormattedMsgToConsoleAndDoBackgroundThread("RuntimeInitializeOnLoadMethods Static Constructor");
+	}
+    
+	[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+	private static void SubSystemRegistration()
+	{
+		UtilsScript.PrintFormattedMsgToConsoleAndDoBackgroundThread("SubsystemRegistration");
+	}
+    
+	[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterAssembliesLoaded)]
+	private static void AfterAssembliesLoaded()
+	{
+		UtilsScript.PrintFormattedMsgToConsoleAndDoBackgroundThread("AfterAssembliesLoaded");
+	}
+    
+	[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSplashScreen)]
+	private static void BeforeSplashScreen()
+	{
+		UtilsScript.PrintFormattedMsgToConsoleAndDoBackgroundThread("BeforeSplashScreen");
+	}
+    
+	[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+	private static void BeforeSceneLoad()
+	{
+		UtilsScript.PrintFormattedMsgToConsoleAndDoBackgroundThread("BeforeSceneLoad");
+	}
+    
+	[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+	private static void AfterSceneLoad()
+	{
+		UtilsScript.PrintFormattedMsgToConsoleAndDoBackgroundThread("AfterSceneLoad");
+	}
+    
+	[RuntimeInitializeOnLoadMethod]
+	private static void RuntimeInitializeOnLoadMethodDefault()
+	{
+		UtilsScript.PrintFormattedMsgToConsoleAndDoBackgroundThread("RuntimeInitializeOnLoadMethodDefault");
+	}
+}
+
+public class UtilsScript : MonoBehaviour
+{
+	private static readonly Stopwatch Stopwatch = Stopwatch.StartNew();
+
+    public static void PrintFormattedMsgToConsoleAndDoBackgroundThread(string methodIdentifier)
+    {
+        Debug.LogWarning($"<TEST_WARN>: {methodIdentifier} just ran: {Stopwatch.ElapsedMilliseconds.ToString()}ms");
+        ThreadPool.QueueUserWorkItem(PrintFormattedMsgsToConsole, methodIdentifier);
+    }
+
+    private static void PrintFormattedMsgsToConsole(object methodIdentifierInObject)
+    {
+	    string methodIdentifier = (string)methodIdentifierInObject;
+	    Thread thisThread = Thread.CurrentThread;
+	    Debug.LogWarning($"<TEST_WARN>: {methodIdentifier} just started running in background: {Stopwatch.ElapsedMilliseconds.ToString()}ms , " +
+	                     $"Thread info: Name: {thisThread.Name}, ID: {thisThread.ManagedThreadId.ToString()}, Priority: {thisThread.Priority}, " +
+	                     $"IsBackground: {thisThread.IsBackground.ToString()}");
+	    Thread.Sleep(1500);
+	    Debug.LogWarning($"<TEST_WARN>: {methodIdentifier} just finished running in background: {Stopwatch.ElapsedMilliseconds.ToString()}ms");
     }
 }
 ```
