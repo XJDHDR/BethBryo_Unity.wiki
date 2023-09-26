@@ -512,6 +512,8 @@ These are the results of running the third script noted in the "**Testing code**
 * <TEST_WARN>: LateSimulationSystemGroup OnUpdate just finished running in background: 5261ms
 * <TEST_WARN>: LateUpdate just finished running in background: 5265ms
 
+Unlike Test 2, this test run did not result in any more delays to things happening than what was observed in Test 1.
+
 
 ### Editor results with Domain Reloading enabled:
 These were printed after entering Play mode:
@@ -605,6 +607,8 @@ Finally, these messages were printed after exiting Play Mode:
 * <TEST_WARN>: MainGoScript Constructor just ran: 11537ms
 * <TEST_WARN>: MainGoScript Constructor just started running in background: 11537ms , Thread info: Name: Thread Pool Worker, ID: 85, Priority: Normal, IsBackground: True
 * <TEST_WARN>: MainGoScript Constructor just finished running in background: 13037ms
+
+This time, the Editor enters and exits Play Mode at pretty much the same speed as in Test 1.
 
 
 ### Editor results with Domain Reloading disabled:
@@ -800,45 +804,95 @@ Next, it is apparent that all of these Methods are executed sequentially, and in
 
 
 ## Test 2
-The results indicate that the observed delays and oddities happened because each method ran at it's specific time, in the same order as in Test 1, and the next method ran only after the previous one finished. Additionally, Unity appears to run almost every single method in the main thread, or at least the Editor runs them in the game's environment main thread (not necessarily the Editor's main thread). The only exception to this rule is the non-static Constructor. The built version runs it once in a separate thread. The Editor runs this non-static Constructor twice. The first happens in the main thread, but the next runs in a separate thread. That said, it appears that even though the Constructor was running in a separate thread from the other methods, the engine still blocked the main thread from proceeding while it waited for the Constructor to finish before executing the next method in the queue (SubsystemRegistration or BeforeSceneLoad).
+This test further demonstrates that each method call is sequential. The 1.5s delay in each Method caused the rest of the engine to stall until complete. The main curiosity is that the Constructors for the MonoBehaviour scripts for all GameObjects in the initial Scene are executed in a separate thread from Main (#4 vs #1). However, the Main thread still waits for these Constructors to finish executing before proceeding.
+
+The Splash Screen's lockup appears to indicate that it is created in between two of the Method calls, and that the logic for displaying it simply chooses which frame to draw based on how much time has passed since starting. My guess is that the Splash Screen is created in between Unity running the _RuntimeInitializeOnLoad - BeforeSplashScreen_ event, and running the Constructors for the MonoBehaviour scripts for all GameObjects in the initial Scene.
 
 
 ## Test 3
-As was observed in Test 2, the background thread Unity uses to run the non-Static Constructor blocks the main thread from running until it is finished.
-
-
-### Test 4
-To likely no surprise of anyone reading this, pushing the long running code into separate threads independent of Unity's control for each startup method means that Unity's performance is back to Test 1 levels. 
+Perhaps to no ones' surprise, running the long running code of Test 2 in separate threads from Unity's Main thread prevents the slowdowns and stalls observed in Test 2
 
 
 # Conclusions and Recommendations
-My recommendation, from the data gathered for this report, is to use a static method with the RuntimeInitializeOnLoadMethod attribute attached to it. This attribute should also be declared with the BeforeSceneLoad argument, as can be seen in the code block below. This, in my opinion, gives the best balance between running your code behind the splash screen, and giving Unity enough time to get itself setup for your game to run.
+I am licensing all code on this wiki page under the [CC0](https://creativecommons.org/share-your-work/public-domain/cc0/), which effectively means that you can do whatever you want with it. 
+
+## Best balance solution
+My recommendation, from the data gathered for this report, is to use a static method with the RuntimeInitializeOnLoadMethod attribute attached to it. This attribute should also be declared with the BeforeSplashScreen argument, as can be seen in the code block below. This, in my opinion, gives the best balance between running your code behind the splash screen, and giving Unity enough time to get itself setup for your game to run.
 ```c#
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSplashScreen)]
     private static void Init()
     {
         // Your code goes here.
     }
 ```
 
-Alternatively, if you have to have your code run as soon as possible after your game starts running, I would normally recommend putting it in a Static Constructor. However, in the editor, the Constructors were called any time the script was compiled, including after making changes to it and while building the Windows version. For this reason, my recommendation here is a static method with the RuntimeInitializeOnLoadMethod attribute attached and SubsystemRegistration argument declared. Alternatively, you can still use the Static Constructor without the problems it causes in the Editor with the following:
+## As early as possible
+If you have to have your code run as soon as possible after your game starts running, this suggestion becomes complicated. In the Build version, the soonest you can have code run is by placing it in either a static Method with the _RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)_ Attribute attached, or in the Static Constructor of a script which has such a Method present. In the Editor version, the static and instance Constructors for GameObjects in the scene execute before a Method set up with that Attribute. However, the static Constructor is not executed reliably if Domain Reloading is disabled, and the instance Constructor is executed twice if Domain Reloading is enabled, the first being while the Editor is not ready for game code to run (in my opinion).
+
+As a result, I recommend sticking to the SubsystemRegistration RuntimeInitializeOnLoadMethod Attribute, like so:
 ```c#
-#if !UNITY_EDITOR
-    static ClassName()
-    {
-        Init();
-    }
-#else
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-#endif
     private static void Init()
     {
         // Your code goes here.
     }
 ```
 
+## Addendum for long running code
+Keep in mind that both of these methods will block the main thread until they finish. Because of this, if your code takes more around 200 milliseconds to run, it is best to have your chosen method execute your early running code in a background thread. This does mean that you won't have access to much of Unity's API. This could be solved by having your chosen method also execute a properly setup Async or Coroutine method that your background thread will pass Unity related work into. Jobs might be an option too, but this may also rely on the SystemBase code being initialised (which doesn't happen until after the splash screen).
 
-Keep in mind that all of these methods will block the main thread until they finish. Because of this, if your code takes more around 200 milliseconds to run, it is best to have your chosen method execute your early running code in a background thread. This does mean that you won't have access to much of Unity's API. This could be solved by having your chosen method also execute a properly setup Async or Coroutine method that your background thread will pass Unity related work into. Jobs might be an option too, but this may also rely on the SystemBase code being initialised (which doesn't happen until after the splash screen).
+An example of how you might be able to set things up would be like so:
+```c#
+public class MainGoScript : MonoBehaviour
+{
+    private static bool _initInBackgroundComplete;
+    private static MainGoScript _instance;
+
+    private ConcurrentQueue<object> _unityWork = new();
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void Init()
+    {
+        ThreadPool.QueueUserWorkItem(InitBackground);
+
+        GameObject mainGo = GameObject.FindWithTag("MainGoTag");
+        _instance = mainGo.GetComponent<MainGoScript>();
+        
+        _instance.BeginCoroutineCode();
+    }
+    
+    private static void InitBackground(object stateInfo)
+    {
+        // Your background code goes here.
+
+        _instance._unityWork.Enqueue(/* Add work to be done in the Coroutine here */);
+        _initInBackgroundComplete = true;
+    }
+
+    private void BeginCoroutineCode()
+    {
+        StartCoroutine(CoroutineCode());
+    }
+
+    private IEnumerator CoroutineCode()
+    {
+        while (true)
+        {
+            if (_initInBackgroundComplete)
+                yield break;
+
+            if (_unityWork.IsEmpty)
+                yield return null;
+
+            object work;
+            if (!_unityWork.TryDequeue(out work))
+                yield return null;
+            
+            // Your unthreadable Unity code goes here.
+        }
+    }
+}
+```
 
 
 # Testing code
