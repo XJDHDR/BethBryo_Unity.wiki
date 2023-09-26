@@ -757,8 +757,8 @@ Subsequent Play Mode runs without restarting the Editor gave results similar to 
 * <TEST_WARN>: MainGoScript Constructor just finished running in background: 2042230ms
 
 
-## Interpretation of results
-### Test 1
+# Interpretation of results
+## Test 1
 Unity executes methods in the following order:
 | Player                                                             | Editor - DR enabled                                                | Editor - DR disabled                                                      |
 | ------------------------------------------------------------------ | ------------------------------------------------------------------ | ------------------------------------------------------------------ |
@@ -799,11 +799,11 @@ The other difference is that the Editor with Domain Reloading disabled only exec
 Next, it is apparent that all of these Methods are executed sequentially, and in the same sequence each time. Additionally, the Build version has a large gap in time of approximately 2.2s between the MonoBehaviour Constructors executing, and the SystemBase Constructors executing. Since the Splash Screen takes around this long to play out, this indicates that the six Methods that execute in the first 100ms of the StopWatch starting run regardless of the Splash Screen blocking script execution. Everything else has to wait until after the Splash Screen is finished to have their turns. 
 
 
-### Test 2
+## Test 2
 The results indicate that the observed delays and oddities happened because each method ran at it's specific time, in the same order as in Test 1, and the next method ran only after the previous one finished. Additionally, Unity appears to run almost every single method in the main thread, or at least the Editor runs them in the game's environment main thread (not necessarily the Editor's main thread). The only exception to this rule is the non-static Constructor. The built version runs it once in a separate thread. The Editor runs this non-static Constructor twice. The first happens in the main thread, but the next runs in a separate thread. That said, it appears that even though the Constructor was running in a separate thread from the other methods, the engine still blocked the main thread from proceeding while it waited for the Constructor to finish before executing the next method in the queue (SubsystemRegistration or BeforeSceneLoad).
 
 
-### Test 3
+## Test 3
 As was observed in Test 2, the background thread Unity uses to run the non-Static Constructor blocks the main thread from running until it is finished.
 
 
@@ -811,7 +811,7 @@ As was observed in Test 2, the background thread Unity uses to run the non-Stati
 To likely no surprise of anyone reading this, pushing the long running code into separate threads independent of Unity's control for each startup method means that Unity's performance is back to Test 1 levels. 
 
 
-## Conclusions and Recommendations
+# Conclusions and Recommendations
 My recommendation, from the data gathered for this report, is to use a static method with the RuntimeInitializeOnLoadMethod attribute attached to it. This attribute should also be declared with the BeforeSceneLoad argument, as can be seen in the code block below. This, in my opinion, gives the best balance between running your code behind the splash screen, and giving Unity enough time to get itself setup for your game to run.
 ```c#
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
