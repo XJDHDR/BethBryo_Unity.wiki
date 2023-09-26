@@ -183,7 +183,7 @@ Ending with this after exiting Play Mode:
 Keep in mind that these results don't indicate the Editor taking hundreds of seconds to enter Play Mode. It happened pretty much instantly on my PC (and definitely faster than with Domain Reloading enabled).
 
 
-### Test 2
+## Test 2
 These are the results of running the second script noted in the "**Testing code**" section.
 
 ### Build results:
@@ -426,7 +426,7 @@ Ending with this after exiting Play Mode:
 Same as with Domain Reloading enabled, it took a significantly long time to enter Play mode, and around 1 second longer to exit. However, a progress bar didn't appear this time.
 
 
-### Test 3
+## Test 3
 These are the results of running the third script noted in the "**Testing code**" section.
 
 ### Build results:
@@ -759,27 +759,44 @@ Subsequent Play Mode runs without restarting the Editor gave results similar to 
 
 ## Interpretation of results
 ### Test 1
-The Unity engine runs the startup methods in the following order for built versions:
-* Class' Static Constructor
-* RuntimeInitializeOnLoadMethod with SubsystemRegistration argument
-* RuntimeInitializeOnLoadMethod with AfterAssembliesLoaded argument
-* RuntimeInitializeOnLoadMethod with BeforeSplashScreen argument
-* Class' Public Constructor
-* RuntimeInitializeOnLoadMethod with BeforeSceneLoad argument
-* MonoBehavior's Awake method
-* MonoBehavior's OnEnable method
-* RuntimeInitializeOnLoadMethod with AfterSceneLoad argument
-* RuntimeInitializeOnLoadMethod with no/default argument
-* MonoBehavior's Start method
-* MonoBehavior's FixedUpdate method
-* MonoBehavior's Update method
-* MonoBehavior's LateUpdate method
+Unity executes methods in the following order:
+| Player                                                             | Editor - DR enabled                                                | Editor - DR disabled                                                      |
+| ------------------------------------------------------------------ | ------------------------------------------------------------------ | ------------------------------------------------------------------ |
+|                                                                    | MonoBehaviour - Static Constructor                                 |  |
+|                                                                    | MonoBehaviour - Instance Constructor (twice)                       | MonoBehaviour - Instance Constructor                               |
+| RuntimeInitializeOnLoad - Static Constructor                       | RuntimeInitializeOnLoad - Static Constructor                       | RuntimeInitializeOnLoad - Static Constructor (initial Play only)   |
+| RuntimeInitializeOnLoad - SubsystemRegistration                    | RuntimeInitializeOnLoad - SubsystemRegistration                    | RuntimeInitializeOnLoad - SubsystemRegistration                    |
+| RuntimeInitializeOnLoad - AfterAssembliesLoaded                    | RuntimeInitializeOnLoad - AfterAssembliesLoaded                    | RuntimeInitializeOnLoad - AfterAssembliesLoaded                    |
+| RuntimeInitializeOnLoad - BeforeSplashScreen                       | RuntimeInitializeOnLoad - BeforeSplashScreen                       | RuntimeInitializeOnLoad - BeforeSplashScreen                       |
+| MonoBehaviour - Static Constructor                                 |  |  |
+| MonoBehaviour - Instance Constructor                               |  |  |
+| SystemBase - SimulationSystemGroup - Static Constructor            | SystemBase - SimulationSystemGroup - Static Constructor            | SystemBase - SimulationSystemGroup - Static Constructor (initial Play only) |
+| SystemBase - SimulationSystemGroup - Instance Constructor          | SystemBase - SimulationSystemGroup - Instance Constructor          | SystemBase - SimulationSystemGroup - Instance Constructor          |
+| SystemBase - FixedStepSimulationSystemGroup - Static Constructor   | SystemBase - FixedStepSimulationSystemGroup - Static Constructor   | SystemBase - FixedStepSimulationSystemGroup - Static Constructor (initial Play only) |
+| SystemBase - FixedStepSimulationSystemGroup - Instance Constructor | SystemBase - FixedStepSimulationSystemGroup - Instance Constructor | SystemBase - FixedStepSimulationSystemGroup - Instance Constructor |
+| SystemBase - LateSimulationSystemGroup - Static Constructor        | SystemBase - LateSimulationSystemGroup - Static Constructor        | SystemBase - LateSimulationSystemGroup - Static Constructor (initial Play only) |
+| SystemBase - LateSimulationSystemGroup - Instance Constructor      | SystemBase - LateSimulationSystemGroup - Instance Constructor      | SystemBase - LateSimulationSystemGroup - Instance Constructor      |
+| SystemBase - SimulationSystemGroup - OnCreate                      | SystemBase - SimulationSystemGroup - OnCreate                      | SystemBase - SimulationSystemGroup - OnCreate                      |
+| SystemBase - FixedStepSimulationSystemGroup - OnCreate             | SystemBase - FixedStepSimulationSystemGroup - OnCreate             | SystemBase - FixedStepSimulationSystemGroup - OnCreate             |
+| SystemBase - LateSimulationSystemGroup - OnCreate                  | SystemBase - LateSimulationSystemGroup - OnCreate                  | SystemBase - LateSimulationSystemGroup - OnCreate                  |
+| RuntimeInitializeOnLoad - BeforeSceneLoad                          | RuntimeInitializeOnLoad - BeforeSceneLoad                          | RuntimeInitializeOnLoad - BeforeSceneLoad                          |
+| MonoBehaviour - Awake                                              | MonoBehaviour - Awake                                              | MonoBehaviour - Awake                                              |
+| MonoBehaviour - OnEnable                                           | MonoBehaviour - OnEnable                                           | MonoBehaviour - OnEnable                                           |
+| RuntimeInitializeOnLoad - AfterSceneLoad                           | RuntimeInitializeOnLoad - AfterSceneLoad                           | RuntimeInitializeOnLoad - AfterSceneLoad                           |
+| RuntimeInitializeOnLoad - Default RuntimeInitializeLoadType        | RuntimeInitializeOnLoad - Default RuntimeInitializeLoadType        | RuntimeInitializeOnLoad - Default RuntimeInitializeLoadType        |
+| MonoBehaviour - Start                                              | MonoBehaviour - Start                                              | MonoBehaviour - Start                                              |
+| MonoBehaviour - FixedUpdate                                        | MonoBehaviour - FixedUpdate                                        | MonoBehaviour - FixedUpdate                                        |
+| MonoBehaviour - Update                                             | MonoBehaviour - Update                                             | MonoBehaviour - Update                                             |
+| SystemBase - FixedStepSimulationSystemGroup - OnUpdate             | SystemBase - FixedStepSimulationSystemGroup - OnUpdate             | SystemBase - FixedStepSimulationSystemGroup - OnUpdate             |
+| SystemBase - SimulationSystemGroup - OnUpdate                      | SystemBase - SimulationSystemGroup - OnUpdate                      | SystemBase - SimulationSystemGroup - OnUpdate                      |
+| SystemBase - LateSimulationSystemGroup - OnUpdate                  | SystemBase - LateSimulationSystemGroup - OnUpdate                  | SystemBase - LateSimulationSystemGroup - OnUpdate                  |
+| MonoBehaviour - LateUpdate                                         | MonoBehaviour - LateUpdate                                         | MonoBehaviour - LateUpdate                                         |
 
-The Editor version runs these methods in almost the same order. The only difference is that the two Public Constructor runs happens between the Static Constructor and RuntimeInitializeOnLoadMethod with SubsystemRegistration, instead of between BeforeSplashScreen and BeforeSceneLoad.
+The order of Method execution is mostly the same across the Build version and two Editor configurations. The main difference is that the Build version runs the Constructors of MonoBehaviour scripts in the initial scene after Methods with the _RuntimeInitializeOnLoad - BeforeSplashScreen_ Attribute attached, whereas the Editor runs these Constructors before any RuntimeInitializeOnLoad Method. The Editor with Domain Reloading enabled also appears to execute these Instance Constructors twice.
 
-The timing of the built version's method calls also indicates that the Constructors, as well as RuntimeInitializeOnLoadMethod with the SubsystemRegistration, AfterAssembliesLoaded, or BeforeSplashScreen argument runs before the splash screen starts. The splash screen then blocks the rest of the methods from executing until it is finished.
+The other difference is that the Editor with Domain Reloading disabled only executes any script's Static Constructor once during the program's lifetime, unless a script gets recompiled. This makes sense considering [Unity's documentation on the Domain Reloading setting](https://docs.unity3d.com/Manual/DomainReloading.html). If static Fields and Events aren't reset to their default state on entering Play Mode, it naturally follows that static Constructors won't be executed either.
 
-The Editor version's timings indicate that every method is executed sequentially with no significant delay between them. The Static and first Public Constructor runs probably happen while the Editor is still setting up some things in the game instance, with the rest happening after this is finished.
+Next, it is apparent that all of these Methods are executed sequentially, and in the same sequence each time. Additionally, the Build version has a large gap in time of approximately 2.2s between the MonoBehaviour Constructors executing, and the SystemBase Constructors executing. Since the Splash Screen takes around this long to play out, this indicates that the six Methods that execute in the first 100ms of the StopWatch starting run regardless of the Splash Screen blocking script execution. Everything else has to wait until after the Splash Screen is finished to have their turns. 
 
 
 ### Test 2
